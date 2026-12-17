@@ -29,6 +29,7 @@ function Navegacion() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.papel }, animation: 'fade' }}>
       <Stack.Protected guard={!usuario}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="activar" />
       </Stack.Protected>
       <Stack.Protected guard={Boolean(usuario)}>
         <Stack.Screen name="socio" />

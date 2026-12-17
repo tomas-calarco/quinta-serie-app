@@ -12,6 +12,8 @@ type Sesion = {
   errorConexion: string;
   reintentar: () => void;
   entrar: (email: string, password: string) => Promise<void>;
+  // Crea la contraseña con el código de recepción y deja la sesión abierta
+  activar: (codigo: string, password: string) => Promise<void>;
   salir: () => Promise<void>;
 };
 
@@ -53,13 +55,15 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     setIntento((n) => n + 1);
   }
 
-  async function entrar(email: string, password: string) {
-    const datos = await api<{ token: string; usuario: Usuario }>('/api/auth/login', { method: 'POST', body: { email, password } });
+  async function abrirSesion(ruta: string, body: object) {
+    const datos = await api<{ token: string; usuario: Usuario }>(ruta, { method: 'POST', body });
     if (datos.usuario.rol !== 'SOCIO') throw new Error('La cuenta de recepción entra desde el panel web, no desde la app.');
     await almacen.guardar(CLAVE, datos.token);
     setToken(datos.token);
     setUsuario(datos.usuario);
   }
+  const entrar = (email: string, password: string) => abrirSesion('/api/auth/login', { email, password });
+  const activar = (codigo: string, password: string) => abrirSesion('/api/auth/activar', { codigo, password });
 
   const salir = useCallback(async () => {
     await almacen.borrar(CLAVE);
@@ -68,7 +72,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <SesionContexto.Provider value={{ usuario, token, cargando, errorConexion, reintentar, entrar, salir }}>
+    <SesionContexto.Provider value={{ usuario, token, cargando, errorConexion, reintentar, entrar, activar, salir }}>
       {children}
     </SesionContexto.Provider>
   );

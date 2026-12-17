@@ -14,6 +14,17 @@ export type Inicio = {
   entrenamientosDelMes: number;
 };
 
+// Los momentos (ahora, desde, hasta) son milisegundos, en hora del servidor
+export type DatosQr = {
+  ahora: number;
+  codigos: { codigo: string; desde: number; hasta: number }[];
+  cuota: Cuota;
+  numero: number;
+  ultimoIngreso: { id: number; fecha: string; permitido: boolean } | null;
+  entrenamientosDelMes: number;
+  puedeSimular: boolean;
+};
+
 export class ErrorApi extends Error {
   constructor(mensaje: string, public status = 0) {
     super(mensaje);

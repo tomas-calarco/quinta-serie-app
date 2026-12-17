@@ -1,24 +1,57 @@
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { View } from 'react-native';
 import { color } from '@/tema';
 
 // Grupo de palotes: de 1 a 4 rayas, y la quinta (azul) las cruza. Con 5 es el logo.
-export function Palotes({ cantidad = 5, alto = 40 }: { cantidad?: number; alto?: number }) {
-  const rayas = Math.min(cantidad, 4);
+// "avance" (de 0 a 1) es cuánto se dibujó de la última raya.
+export function Palotes({ cantidad = 5, alto = 40, avance = 1 }: { cantidad?: number; alto?: number; avance?: number }) {
+  const trazos = [7, 17, 27, 37].map((x) => ({ d: `M${x} 3v34`, largo: 34, tinta: color.tinta as string }));
+  trazos.push({ d: 'M1 31 43 9', largo: 47.5, tinta: color.azul });
   return (
     <Svg width={alto * 1.1} height={alto} viewBox="0 0 44 40" fill="none" strokeWidth={5} aria-hidden>
-      <Path stroke={color.tinta} d={Array.from({ length: rayas }, (_, i) => `M${7 + i * 10} 3v34`).join('')} />
-      {cantidad >= 5 ? <Path stroke={color.azul} d="M1 31 43 9" /> : null}
+      {trazos.slice(0, cantidad).map(({ d, largo, tinta }, i) => {
+        const aMedias = i === cantidad - 1 && avance < 1;
+        return <Path key={d} d={d} stroke={tinta} strokeDasharray={aMedias ? [largo * avance, largo] : undefined} />;
+      })}
     </Svg>
   );
 }
 
+const MS_DIBUJO = 300;
+
+// Va de 0 a 1 mientras se dibuja la raya. Con movimiento reducido aparece entera.
+function useDibujo(activo: boolean) {
+  const [avance, setAvance] = useState(activo ? 0 : 1);
+  useEffect(() => {
+    if (!activo) return;
+    let cuadro = 0;
+    let vigente = true;
+    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((reducido) => {
+      if (!vigente) return;
+      const inicio = Date.now();
+      const paso = () => {
+        const a = reducido ? 1 : Math.min(1, (Date.now() - inicio) / MS_DIBUJO);
+        setAvance(a);
+        if (a < 1) cuadro = requestAnimationFrame(paso);
+      };
+      paso();
+    });
+    return () => {
+      vigente = false;
+      cancelAnimationFrame(cuadro);
+    };
+  }, [activo]);
+  return avance;
+}
+
 // Cuenta de a cinco: 13 son dos grupos completos y uno de tres
-export function Cuenta({ total }: { total: number }) {
+export function Cuenta({ total, dibujarUltimo = false }: { total: number; dibujarUltimo?: boolean }) {
+  const avance = useDibujo(dibujarUltimo);
   const grupos = Array.from({ length: Math.ceil(total / 5) }, (_, i) => Math.min(5, total - i * 5));
   return (
     <View aria-hidden style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, flexShrink: 1 }}>
-      {grupos.map((cantidad, i) => <Palotes key={i} cantidad={cantidad} />)}
+      {grupos.map((cantidad, i) => <Palotes key={i} cantidad={cantidad} avance={i === grupos.length - 1 ? avance : 1} />)}
     </View>
   );
 }

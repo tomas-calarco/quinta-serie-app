@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import { Palotes } from '@/componentes/dibujos';
@@ -74,6 +75,7 @@ export default function Login() {
           />
           {error ? <MensajeError>{error}</MensajeError> : null}
           <Boton texto="Entrar" onPress={() => enviar()} cargando={enviando} textoCargando="Entrando…" />
+          <Boton texto="Activar mi cuenta" variante="quieto" onPress={() => router.push('/activar')} />
         </View>
 
         <View style={estilos.demo}>
