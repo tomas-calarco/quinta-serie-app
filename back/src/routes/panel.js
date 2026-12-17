@@ -8,12 +8,17 @@ import { limitar } from '../limite.js'
 import { huellaActivacion, nuevoCodigoActivacion } from '../reglas/activacion.js'
 import { estadoCuota } from '../reglas/cuota.js'
 import { diaDeBase, diaEnArgentina, diaParaBase, momentoEnArgentina } from '../reglas/fechas.js'
+import { aplicarPlanes, CON_PLANES, opcionesDePlan, proximoPago, renovacionPublica, siguientePublico } from '../pagos/planes.js'
+import { ErrorMercadoPago } from '../pagos/mercadopago.js'
+import { apagarRenovacion, revisarRenovacion } from '../pagos/renovacion.js'
 import { leerQr } from '../reglas/qr.js'
 import { esId, leerFicha } from '../validar.js'
+import { CON_QUIEN, pagoPublico, panelPagosRouter } from './panel-pagos.js'
 
 // Todo lo del panel es solo para recepción
 export const panelRouter = Router()
-panelRouter.use(requerirAuth('RECEPCION'))
+panelRouter.use(requerirAuth('RECEPCION'), aplicarPlanes)
+panelRouter.use(panelPagosRouter)
 
 panelRouter.param('id', (req, res, next, valor) => {
   req.idPedido = Number(valor)
@@ -66,14 +71,16 @@ panelRouter.get('/ingresos', async (req, res) => {
 
 // ---------- Socios ----------
 
-const conDatos = { plan: { select: { id: true, nombre: true } }, usuario: { select: { nombre: true, email: true, passwordHash: true, activacionVenceEl: true } } }
+const conDatos = { ...CON_PLANES, usuario: { select: { nombre: true, email: true, passwordHash: true, activacionVenceEl: true } } }
 
 const esCuentaDemo = (email) => MODO_DEMO && SOCIOS_DEMO.some((s) => s.email === email)
 
 // La contraseña (aunque esté hasheada) nunca sale del servidor: solo se dice si la cuenta está activada
 const socioPublico = (s) => ({
-  id: s.id, numero: s.numero, nombre: s.usuario.nombre, email: s.usuario.email, plan: s.plan, activo: s.activo,
+  id: s.id, numero: s.numero, nombre: s.usuario.nombre, email: s.usuario.email, plan: { id: s.plan.id, nombre: s.plan.nombre }, planSiguiente: siguientePublico(s), renovacion: renovacionPublica(s)?.estado ?? null, activo: s.activo,
   cuota: estadoCuota(diaDeBase(s.venceEl)),
+  // Qué plan paga, cuánto y hasta cuándo queda al día si paga ahora
+  alPagar: proximoPago(s),
   cuenta: { activada: Boolean(s.usuario.passwordHash), codigoVenceEl: s.usuario.activacionVenceEl, demo: esCuentaDemo(s.usuario.email) },
 })
 
@@ -110,13 +117,26 @@ panelRouter.get('/socios', async (req, res) => {
 })
 
 panelRouter.get('/socios/:id', async (req, res) => {
+  // Por si la renovación ya se cobró y falta anotarla: que no se le cobre de nuevo en recepción
+  await revisarRenovacion(req.idPedido)
   const socio = await prisma.socio.findUnique({ where: { id: req.idPedido }, include: conDatos })
   if (!socio) return res.status(404).json({ error: 'No encontramos a ese socio.' })
-  const ingresos = await prisma.ingreso.findMany({
-    where: { socioId: socio.id }, orderBy: { fecha: 'desc' }, take: 8,
-    select: { id: true, fecha: true, permitido: true, estadoCuota: true, medio: true, autorizadoPor: { select: { nombre: true } } },
+  const [planes, ingresos, pagos] = await Promise.all([
+    prisma.plan.findMany({ orderBy: { orden: 'asc' } }),
+    prisma.ingreso.findMany({
+      where: { socioId: socio.id }, orderBy: { fecha: 'desc' }, take: 8,
+      select: { id: true, fecha: true, permitido: true, estadoCuota: true, medio: true, autorizadoPor: { select: { nombre: true } } },
+    }),
+    prisma.pago.findMany({
+      where: { socioId: socio.id, estado: { in: ['APROBADO', 'ANULADO'] } }, orderBy: [{ creadoEn: 'desc' }, { id: 'desc' }], take: 6, include: CON_QUIEN,
+    }),
+  ])
+  res.json({
+    socio: socioPublico(socio),
+    planes: opcionesDePlan(socio, planes),
+    ingresos: ingresos.map((i) => ({ ...i, autorizadoPor: i.autorizadoPor?.nombre ?? null })),
+    pagos: pagos.map((p) => pagoPublico(p, socio)),
   })
-  res.json({ socio: socioPublico(socio), ingresos: ingresos.map((i) => ({ ...i, autorizadoPor: i.autorizadoPor?.nombre ?? null })) })
 })
 
 const limitarAltas = limitar({ maximo: 30, minutos: 15, mensaje: 'Cargaste muchos socios seguidos. Probá de nuevo en unos minutos.' })
@@ -154,17 +174,23 @@ panelRouter.post('/socios', limitarAltas, async (req, res) => {
 panelRouter.patch('/socios/:id', buscarEditable, async (req, res) => {
   const { ficha, error, campo } = leerFicha(req.body)
   if (error) return res.status(400).json({ error, campo })
-  const { nombre, email, planId } = ficha
-  if (planId && !(await prisma.plan.findUnique({ where: { id: planId } }))) return res.status(400).json({ error: 'Elegí un plan.', campo: 'planId' })
+  // El plan no se edita acá: tiene su propio cambio, que calcula lo que hay que cobrar
+  const { nombre, email } = ficha
   const activo = typeof req.body?.activo === 'boolean' ? req.body.activo : undefined
   try {
+    // Primero se corta el cobro: nadie dado de baja tiene que seguir pagando
+    if (activo === false) await apagarRenovacion(req.socio.id)
     const socio = await prisma.socio.update({
       where: { id: req.socio.id },
-      data: { plan: planId ? { connect: { id: planId } } : undefined, activo, usuario: { update: { nombre, email } } },
+      data: { activo, usuario: { update: { nombre, email } } },
       include: conDatos,
     })
     res.json({ socio: socioPublico(socio) })
   } catch (e) {
+    if (e instanceof ErrorMercadoPago) {
+      console.error(e.message)
+      return res.status(502).json({ error: 'No pudimos apagar la renovación automática en Mercado Pago. Probá en unos minutos.' })
+    }
     responderRepetido(e, res)
   }
 })

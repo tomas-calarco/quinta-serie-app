@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import { authRouter } from './routes/auth.js'
 import { socioRouter } from './routes/socio.js'
+import { pagosRouter } from './routes/pagos.js'
 import { panelRouter } from './routes/panel.js'
 import { demoRouter } from './routes/demo.js'
 
@@ -18,6 +19,7 @@ app.get('/api/salud', (req, res) => res.json({ ok: true }))
 app.use('/api/auth', authRouter)
 app.use('/api/socio', socioRouter)
 app.use('/api/panel', panelRouter)
+app.use('/api/pagos', pagosRouter)
 app.use('/api/demo', demoRouter)
 
 app.use((req, res) => res.status(404).json({ error: 'No encontrado.' }))

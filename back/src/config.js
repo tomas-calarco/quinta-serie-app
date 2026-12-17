@@ -6,6 +6,11 @@ export const REGLAS = {
   // Días después del vencimiento en que se puede entrar igual, con aviso
   diasGracia: 3,
 
+  // Se puede pagar por adelantado mientras falten como mucho estos días para el vencimiento
+  diasPagoAdelantado: 31,
+  // Cuánto dura el link de pago de Mercado Pago
+  minutosLinkPago: 30,
+
   // El QR cambia cada tantos segundos. También se acepta el anterior, para que no falle justo en el cambio.
   segundosQr: 20,
   // La app baja códigos para este tiempo, por si se corta la señal en la puerta

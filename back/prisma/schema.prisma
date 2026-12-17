@@ -18,12 +18,24 @@ enum MedioPago {
   EFECTIVO
   TRANSFERENCIA
   MERCADO_PAGO
+  // Botón "Simular pago": solo con MODO_DEMO
+  DEMO
+}
+
+enum TipoPago {
+  // Un mes completo
+  CUOTA
+  // Pasar a un plan más caro: los días que quedan, sin mover el vencimiento
+  DIFERENCIA
 }
 
 enum EstadoPago {
   PENDIENTE
   APROBADO
+  // No se completó a tiempo en Mercado Pago
   RECHAZADO
+  // Recepción lo cargó por error y lo deshizo
+  ANULADO
 }
 
 // Cómo estaba la cuota en el momento del ingreso
@@ -90,45 +102,97 @@ model Plan {
   incluyeClases Boolean @default(false)
   orden         Int     @default(0)
   socios        Socio[]
+  proximos      Socio[] @relation("planSiguiente")
 }
 
 model Socio {
-  id        Int      @id @default(autoincrement())
+  id                 Int       @id @default(autoincrement())
   // Número que ve la gente, por ejemplo 148 (se muestra como 0148)
-  numero    Int      @unique
+  numero             Int       @unique
   // Último día cubierto por la cuota
-  venceEl   DateTime @db.Date
+  venceEl            DateTime  @db.Date
   // false: se dio de baja. No puede usar la app ni entrar.
-  activo    Boolean  @default(true)
-  usuarioId Int      @unique
-  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  planId    Int
-  plan      Plan     @relation(fields: [planId], references: [id])
+  activo             Boolean   @default(true)
+  usuarioId          Int       @unique
+  usuario            Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  planId             Int
+  plan               Plan      @relation(fields: [planId], references: [id])
+  // Plan elegido para el próximo pago
+  planSiguienteId    Int?
+  planSiguiente      Plan?     @relation("planSiguiente", fields: [planSiguienteId], references: [id], onDelete: SetNull)
+  // Si ese pago ya se hizo: el plan nuevo empieza cuando pasa este día (el vencimiento anterior)
+  planSiguienteDesde DateTime? @db.Date
+  // El último pago aplicado: es el único que se puede anular
+  ultimoPagoId       Int?
 
-  pagos    Pago[]
-  ingresos Ingreso[]
-  reservas Reserva[]
-  avisos   Aviso[]
+  pagos         Pago[]
+  ingresos      Ingreso[]
+  reservas      Reserva[]
+  avisos        Aviso[]
+  suscripciones Suscripcion[]
 
   @@index([venceEl])
 }
 
+enum EstadoSuscripcion {
+  // Falta que el socio la autorice en Mercado Pago
+  PENDIENTE
+  ACTIVA
+  CANCELADA
+}
+
+// Renovación automática de la cuota. Cada socio tiene como mucho una sin cancelar.
+model Suscripcion {
+  id         Int               @id @default(autoincrement())
+  estado     EstadoSuscripcion
+  // Lo que Mercado Pago va a cobrar la próxima vez
+  planId     Int
+  monto      Int
+  // Día del próximo cobro. Si deja de coincidir con el vencimiento (pagó a mano), se apaga para no cobrar dos veces.
+  desde      DateTime          @db.Date
+  // Demo: no pasa por Mercado Pago
+  simulada   Boolean           @default(false)
+  referencia String            @unique
+  mpId       String?           @unique
+  mpUrl      String?
+  creadoEn   DateTime          @default(now())
+  socioId    Int
+  socio      Socio             @relation(fields: [socioId], references: [id], onDelete: Cascade)
+
+  @@index([socioId, estado])
+}
+
 model Pago {
-  id           Int        @id @default(autoincrement())
+  id             Int        @id @default(autoincrement())
   // Copiado del plan al momento de pagar, en pesos enteros
-  monto        Int
-  planNombre   String
-  medio        MedioPago
-  estado       EstadoPago @default(PENDIENTE)
+  monto          Int
+  planNombre     String
+  tipo           TipoPago   @default(CUOTA)
+  // Qué plan se pagó y cuál tenía antes (para poder anularlo)
+  planId         Int?
+  planAnteriorId Int?
+  medio          MedioPago
+  // Lo cobró la renovación automática
+  automatico     Boolean    @default(false)
+  estado         EstadoPago @default(PENDIENTE)
   // Período que cubre. Se completa cuando el pago queda aprobado.
-  desde        DateTime?  @db.Date
-  hasta        DateTime?  @db.Date
-  creadoEn     DateTime   @default(now())
-  socioId      Int
-  socio        Socio      @relation(fields: [socioId], references: [id], onDelete: Cascade)
+  desde          DateTime?  @db.Date
+  hasta          DateTime?  @db.Date
+  // Cuándo vencía la cuota antes de este pago: sirve para poder anularlo
+  venciaEl       DateTime?  @db.Date
+  // Solo Mercado Pago. La referencia es al azar: la misma cuenta de prueba se usa en otros proyectos.
+  mpReferencia   String?    @unique
+  mpOrdenId      String?    @unique
+  mpPagoId       String?    @unique
+  mpUrl          String?
+  // Hasta cuándo se puede pagar ese link
+  mpVenceEl      DateTime?
+  creadoEn       DateTime   @default(now())
+  socioId        Int
+  socio          Socio      @relation(fields: [socioId], references: [id], onDelete: Cascade)
   // Quién lo cargó en el panel (vacío si se pagó con Mercado Pago)
-  cargadoPorId Int?
-  cargadoPor   Usuario?   @relation(fields: [cargadoPorId], references: [id], onDelete: SetNull)
+  cargadoPorId   Int?
+  cargadoPor     Usuario?   @relation(fields: [cargadoPorId], references: [id], onDelete: SetNull)
 
   @@index([socioId, creadoEn])
   @@index([creadoEn])

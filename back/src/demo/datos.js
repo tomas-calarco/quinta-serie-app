@@ -17,14 +17,16 @@ export const SOCIOS_DEMO = [
   { email: 'carla@quinta-serie.test', nombre: 'Carla Medina', numero: 97, plan: 'Pase libre', venceEn: -11, entrena: [2, 4] },
 ]
 
-// Socios que llenan las clases y las listas del panel: [nombre, número, en cuántos días vence]. No pueden entrar a la app.
+// Socios que llenan las clases y las listas del panel: [nombre, número, en cuántos días vence, plan]. No pueden entrar a la app.
+// Los de Musculación van al final: no se anotan en clases.
 export const SOCIOS_DE_RELLENO = [
   ['Ana Ejemplo', 12, 3], ['Diego Ejemplo', 25, 20], ['Elena Ejemplo', 31, 8], ['Fede Ejemplo', 44, 1],
   ['Gabi Ejemplo', 58, 15], ['Hugo Ejemplo', 63, 27], ['Ivana Ejemplo', 71, 0], ['Juan Ejemplo', 86, 5],
   ['Karina Ejemplo', 103, 18], ['Leo Ejemplo', 119, 10],
-].map(([nombre, numero, venceEn]) => ({
+  ['Mora Ejemplo', 127, 15, 'Musculación'],
+].map(([nombre, numero, venceEn, plan = 'Pase libre']) => ({
   email: `${nombre.split(' ')[0].toLowerCase()}@relleno.quinta-serie.test`,
-  nombre, numero, venceEn, plan: 'Pase libre',
+  nombre, numero, venceEn, plan,
   entrena: [(numero % 5) + 1, ((numero + 2) % 5) + 1],
 }))
 
