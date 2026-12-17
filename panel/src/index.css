@@ -1,0 +1,90 @@
+/* Tokens de DESIGN.md (raíz del repo). Los componentes usan estos nombres, nunca valores sueltos. */
+:root {
+  --papel: #f6f7f9;
+  --blanco: #ffffff;
+  --tinta: #0e1116;
+  --gris: #555c68;
+  --borde: #d9dde3;
+  --borde-control: #7c8490;
+  --azul: #1f3dff;
+  --azul-oscuro: #162cc2;
+  --azul-suave: #e7ebff;
+  --rojo: #c81e1e;
+  --rojo-texto: #a81616;
+  --condensada: 'Barlow Condensed', sans-serif;
+  --radio: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 16px/24px Barlow, sans-serif; color: var(--tinta); background: var(--papel); }
+h1 { font: 800 40px/40px var(--condensada); }
+svg { display: block; flex: none; }
+.palotes__rayas { stroke: var(--tinta); }
+.palotes__quinta { stroke: var(--azul); }
+.chico { font-size: 14px; line-height: 20px; color: var(--gris); }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+
+/* Botones */
+.boton {
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--azul);
+  color: var(--blanco);
+  font: 700 18px/24px Barlow, sans-serif;
+  cursor: pointer;
+}
+.boton:hover, .boton:active { background: var(--azul-oscuro); }
+.boton--secundario { background: var(--blanco); color: var(--tinta); border: 2px solid var(--borde-control); }
+.boton--secundario:hover, .boton--secundario:active { background: var(--papel); border-color: var(--tinta); }
+.boton--quieto { background: none; color: var(--azul); text-decoration: underline; min-height: 48px; padding: 0 12px; font-size: 16px; }
+.boton--quieto:hover, .boton--quieto:active { background: none; color: var(--azul-oscuro); }
+.boton:disabled { background: var(--borde); border-color: var(--borde); color: var(--gris); cursor: default; }
+
+/* Campos */
+.campo { display: grid; gap: 8px; font-weight: 700; }
+.campo input {
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: inherit;
+  font: 400 16px Barlow, sans-serif;
+}
+.campo input[aria-invalid='true'] { border: 2px solid var(--rojo); }
+.error { color: var(--rojo-texto); font-weight: 500; }
+
+/* Login */
+.login { max-width: 400px; margin: 0 auto; padding: 64px 20px; }
+.login h1 { margin-top: 24px; }
+.login__rol { font-size: 18px; line-height: 26px; color: var(--gris); }
+.login__form { display: grid; gap: 24px; margin-top: 32px; }
+.login__demo { display: grid; gap: 16px; margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--borde); }
+
+.cargando { display: grid; justify-items: start; gap: 16px; padding: 32px 20px; }
+
+/* Estructura */
+.panel { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+.lateral { display: flex; flex-direction: column; gap: 24px; padding: 24px 12px; background: var(--blanco); border-right: 1px solid var(--borde); }
+.marca { display: flex; align-items: center; gap: 10px; padding: 0 12px; font: 800 26px/28px var(--condensada); }
+.lateral ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+.lateral a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: var(--radio); color: var(--tinta); font-weight: 500; text-decoration: none; }
+.lateral a:hover { background: var(--papel); }
+.lateral a[aria-current] { background: var(--azul-suave); color: var(--azul-oscuro); font-weight: 700; }
+.lateral__salir { margin-top: auto; align-self: start; }
+.contenido { padding: 32px; max-width: 1344px; }
+.pendiente { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--borde); font-size: 18px; line-height: 26px; color: var(--gris); }
+
+@media (max-width: 900px) {
+  .panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .lateral { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px; padding: 12px 8px 8px; border-right: 0; border-bottom: 1px solid var(--borde); }
+  .lateral nav { grid-column: 1 / -1; grid-row: 2; }
+  /* Todas las secciones a la vista, sin tener que deslizar */
+  .lateral ul { grid-template-columns: repeat(3, 1fr); }
+  .lateral a { justify-content: center; }
+  .lateral__salir { margin: 0; }
+  .contenido { padding: 24px 20px; }
+}
