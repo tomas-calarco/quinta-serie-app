@@ -1,5 +1,10 @@
 import { aDia, dias } from './fechas.js'
 
+export const pesos = (n) => `$${n.toLocaleString('es-AR')}`
+// Al día, cobrar aparece recién en la última semana (igual que en la app)
+export const DIAS_PARA_PAGAR = 7
+export const MEDIOS = { EFECTIVO: 'Efectivo', TRANSFERENCIA: 'Transferencia', MERCADO_PAGO: 'Mercado Pago', DEMO: 'Pago simulado' }
+
 export const numeroSocio = (n) => String(n).padStart(4, '0')
 
 // Qué le pasa a la cuota, en una frase

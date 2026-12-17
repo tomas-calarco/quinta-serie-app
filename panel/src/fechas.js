@@ -12,4 +12,12 @@ export const aDiaDelMes = (momento) => diaMesLocal.format(new Date(momento))
 // Para un día suelto, "2026-12-29": "29 de diciembre"
 export const aDia = (dia) => diaMes.format(new Date(`${dia}T00:00:00Z`))
 
+const mesYAnio = new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', month: 'long', year: 'numeric' })
+// Para un mes, "2026-12": "diciembre de 2026"
+export const aMes = (mes) => mesYAnio.format(new Date(`${mes}-01T00:00:00Z`))
+export function sumarMes(mes, n) {
+  const [a, m] = mes.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7)
+}
+
 export const dias = (n) => (n === 1 ? '1 día' : `${n} días`)
