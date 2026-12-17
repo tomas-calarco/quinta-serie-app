@@ -14,6 +14,26 @@ export type Inicio = {
   entrenamientosDelMes: number;
 };
 
+// "diferencia" es lo que se paga para pasar ahora; null si el cambio va con el próximo pago
+export type OpcionPlan = { id: number; nombre: string; precio: number; incluyeClases: boolean; actual: boolean; elegido: boolean; diferencia: number | null };
+export type DatosCuota = {
+  hoy: string;
+  cuota: Cuota;
+  plan: { id: number; nombre: string; precio: number };
+  // "desde" viene solo si ya está pago: el último día con el plan actual
+  planSiguiente: { id: number; nombre: string; desde: string | null } | null;
+  planes: OpcionPlan[];
+  // Qué plan paga, cuánto y qué mes cubre si paga ahora. "puede" es false si ya tiene pago el mes que viene.
+  alPagar: { desde: string; hasta: string; puede: boolean; plan: { id: number; nombre: string; precio: number } };
+  // PENDIENTE: falta autorizarla en Mercado Pago, en "url"
+  renovacion: { estado: 'PENDIENTE' | 'ACTIVA'; url: string | null } | null;
+  renovacionDisponible: boolean;
+  mercadoPago: boolean;
+  esperandoPago: boolean;
+  esDemo: boolean;
+  pagos: { id: number; dia: string; monto: number; plan: string; tipo: 'CUOTA' | 'DIFERENCIA'; medio: 'EFECTIVO' | 'TRANSFERENCIA' | 'MERCADO_PAGO' | 'DEMO'; automatico: boolean; hasta: string | null }[];
+};
+
 // Los momentos (ahora, desde, hasta) son milisegundos, en hora del servidor
 export type DatosQr = {
   ahora: number;

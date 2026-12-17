@@ -7,8 +7,10 @@ import { useSesion } from './sesion';
 // Pide datos del socio al abrir la pantalla y cada vez que se vuelve a ella.
 // Si el servidor dice que la sesión venció, vuelve al login.
 // No usa useFocusEffect: al entrar por segunda vez (después de cerrar sesión) no se dispara y la pantalla quedaba en "Cargando…".
-// Con cadaMs, además se actualiza sola mientras la pantalla está a la vista.
-export function useConsulta<T>(ruta: string, { cadaMs = 0 } = {}) {
+// Con cadaMs, además se actualiza sola mientras la pantalla está a la vista. Puede depender de los datos (0 es no actualizar).
+type Opciones<T> = { cadaMs?: number | ((datos: T | null) => number) };
+
+export function useConsulta<T>(ruta: string, { cadaMs: intervalo = 0 }: Opciones<T> = {}) {
   const { token, salir } = useSesion();
   const navegacion = useNavigation();
   const [datos, setDatos] = useState<T | null>(null);
@@ -16,6 +18,7 @@ export function useConsulta<T>(ruta: string, { cadaMs = 0 } = {}) {
   const [recibidoEn, setRecibidoEn] = useState(0);
   const [error, setError] = useState('');
   const [pedido, setPedido] = useState(0);
+  const cadaMs = typeof intervalo === 'function' ? intervalo(datos) : intervalo;
   const ultimoPedido = useRef(0);
   const enCurso = useRef<object | null>(null);
 

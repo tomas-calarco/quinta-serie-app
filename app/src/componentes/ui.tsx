@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ANCHO_MAXIMO_WEB, MARGEN, color, espacio, fuente, radio, tipo } from '@/tema';
 import type { Cuota } from '@/lib/api';
@@ -90,6 +90,60 @@ export function Campo({ etiqueta, error, ...props }: TextInputProps & { etiqueta
   );
 }
 
+type OpcionProps = { titulo: string; dato: string; detalle: string; elegida: boolean; deshabilitada?: boolean; onPress: () => void };
+
+// Una opción para elegir entre varias. Va dentro de un View con role="radiogroup".
+export function Opcion({ titulo, dato, detalle, elegida, deshabilitada, onPress }: OpcionProps) {
+  const elegir = () => {
+    if (!elegida) onPress();
+  };
+  // En la web, la barra espaciadora también elige, como en cualquier formulario
+  const alApretar = (e: { key: string; preventDefault: () => void }) => {
+    if (e.key !== ' ') return;
+    e.preventDefault();
+    if (!deshabilitada) elegir();
+  };
+  const teclado = Platform.OS === 'web' ? ({ onKeyDown: alApretar } as object) : {};
+  return (
+    <Pressable
+      role="radio"
+      aria-checked={elegida}
+      aria-disabled={deshabilitada}
+      disabled={deshabilitada}
+      onPress={elegir}
+      {...teclado}
+      style={({ focused }: { pressed: boolean; focused?: boolean }) => [estilos.opcion, elegida && estilos.opcionElegida, focused && foco]}
+    >
+      <View style={[estilos.redondo, elegida && { borderColor: color.azul }]}>{elegida ? <View style={estilos.punto} /> : null}</View>
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', gap: espacio[2] }}>
+          <Text style={[tipo.fuerte, { flex: 1 }]}>{titulo}</Text>
+          <Text style={tipo.fuerte}>{dato}</Text>
+        </View>
+        <Text style={tipo.chico}>{detalle}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+// Interruptor con su etiqueta
+export function Interruptor({ etiqueta, prendido, deshabilitado, onCambiar }: { etiqueta: string; prendido: boolean; deshabilitado?: boolean; onCambiar: (v: boolean) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio[3], minHeight: 48 }}>
+      <Text style={[tipo.fuerte, { flex: 1 }]}>{etiqueta}</Text>
+      <Switch
+        accessibilityLabel={etiqueta}
+        value={prendido}
+        disabled={deshabilitado}
+        onValueChange={onCambiar}
+        trackColor={{ true: color.azul, false: color.gris }}
+        thumbColor={color.blanco}
+        {...(Platform.OS === 'web' ? ({ activeThumbColor: color.blanco } as object) : {})}
+      />
+    </View>
+  );
+}
+
 export function MensajeError({ children }: { children: ReactNode }) {
   return <Text role="alert" style={[tipo.cuerpo, { fontFamily: fuente.textoMedio, color: color.rojoTexto }]}>{children}</Text>;
 }
@@ -157,6 +211,11 @@ const estilos = StyleSheet.create({
     fontFamily: fuente.texto,
     fontSize: 16,
   },
+  // El borde de 2 está siempre, para que nada se mueva al elegir
+  opcion: { flexDirection: 'row', alignItems: 'center', gap: espacio[3], minHeight: 56, padding: espacio[3], borderRadius: radio.md, borderWidth: 2, borderColor: color.borde, backgroundColor: color.blanco },
+  opcionElegida: { borderColor: color.azul },
+  redondo: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.bordeControl, alignItems: 'center', justifyContent: 'center' },
+  punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.azul },
   inputError: { borderWidth: 2, borderColor: color.rojo },
   estado: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, paddingHorizontal: espacio[2], paddingVertical: espacio[1], borderRadius: radio.sm },
 });

@@ -4,7 +4,7 @@ App de socios para **Quinta Serie**, un gimnasio de barrio **inventado** (pieza 
 
 > Proyecto de demostración: el negocio, las personas, los precios y las cuentas son inventados (`PLACEHOLDER`).
 >
-> **En construcción.** Hecho: base, login, socios e ingreso con QR. Falta: cuota, clases, avisos y publicación.
+> **En construcción.** Hecho: base, login, socios, ingreso con QR y cuota. Falta: clases, avisos y publicación.
 
 ## Partes
 
@@ -33,6 +33,18 @@ Son públicas a propósito, para que cualquiera pueda probar la demo. No son con
 - Recepción lo lee con la cámara desde el panel (sección Ingreso) y ve PASA o NO PASA según la cuota. Si debe, puede dejarlo pasar igual y queda anotado quién lo autorizó.
 - Sin una segunda pantalla con cámara, el botón "Simular ingreso" de la app hace de cuenta que lo leyeron (solo con `MODO_DEMO=true`).
 - Cada socio nuevo recibe un código para activar su cuenta y elegir su contraseña. Sirve una vez y dura 7 días.
+
+## Cómo funciona la cuota
+
+- Cada socio vence un mes después de su fecha. Tiene 3 días de gracia y después no entra hasta pagar.
+- Si paga antes o en gracia, el mes nuevo sigue desde el vencimiento. Si ya debía, arranca el día que paga.
+- Recepción cobra en efectivo o por transferencia desde la ficha del socio, y puede anular el último pago si lo cargó por error. Anular corrige el registro, no devuelve la plata.
+- Cambio de plan, desde la app o la ficha: con la cuota vencida se elige el plan y se paga completo. Al día, con "Cambiar plan": a uno más caro se pasa hoy pagando la diferencia de los días que quedan, o a partir del próximo mes; a uno más barato, a partir del próximo mes. Mientras tanto se sigue con el actual.
+- Al día, el botón de pagar aparece en la última semana.
+- Renovación automática: un interruptor en la app. Con Mercado Pago, el socio autoriza una suscripción una sola vez y la cuota se cobra el día que vence, con su plan o con el que eligió para el próximo mes. Si el cobro falla corren los días de gracia y se paga a mano. Con `MODO_DEMO=true` no pasa por Mercado Pago: el botón "Simular renovación" muestra el cobro del mes.
+- El botón "Simular pago" aprueba la cuota sin pasar por Mercado Pago (solo con `MODO_DEMO=true`).
+- El socio paga desde la app con Mercado Pago, en modo prueba. El monto lo pone el servidor, y el pago se confirma preguntándole a Mercado Pago, nunca por lo que dice el navegador.
+- Sin `MP_ACCESS_TOKEN` en el `.env` del back, la app solo ofrece pagar en recepción.
 
 ## Correrlo en tu compu
 
