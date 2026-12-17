@@ -1,26 +1,33 @@
 import { useEffect, useState } from 'react'
 import { api, sesion } from './api.js'
 import Login from './Login.jsx'
+import Ingreso from './ingreso/Ingreso.jsx'
 import Palotes from './Palotes.jsx'
+import Socios from './socios/Socios.jsx'
 
-// Cada sección se completa en su etapa del plan
+// Las que tienen "falta" se completan en su etapa del plan
 const SECCIONES = [
-  { id: 'ingreso', texto: 'Ingreso', falta: 'Acá va el escáner del QR, en la etapa 3.' },
-  { id: 'socios', texto: 'Socios', falta: 'Acá va la lista de socios, en la etapa 3.' },
+  { id: 'ingreso', texto: 'Ingreso', Vista: Ingreso },
+  { id: 'socios', texto: 'Socios', Vista: Socios },
   { id: 'pagos', texto: 'Pagos', falta: 'Acá se cargan los pagos, en la etapa 4.' },
   { id: 'clases', texto: 'Clases', falta: 'Acá se manejan los horarios y los cupos, en la etapa 5.' },
   { id: 'novedades', texto: 'Novedades', falta: 'Acá se escriben los avisos para los socios, en la etapa 6.' },
   { id: 'resumen', texto: 'Resumen', falta: 'Acá va el resumen del día, en la etapa 7.' },
 ]
 
-const seccionDelHash = () => SECCIONES.find((s) => `#${s.id}` === window.location.hash) ?? SECCIONES[0]
+// "#socios/12" es la sección Socios con el detalle "12"
+function leerHash() {
+  const [id, detalle = ''] = window.location.hash.slice(1).split('/')
+  const seccion = SECCIONES.find((s) => s.id === id)
+  return seccion ? { seccion, detalle } : { seccion: SECCIONES[0], detalle: '' }
+}
 
 export default function App() {
   const [usuario, setUsuario] = useState(null)
   const [cargando, setCargando] = useState(Boolean(sesion.token()))
   const [errorConexion, setErrorConexion] = useState('')
   const [intento, setIntento] = useState(0)
-  const [seccion, setSeccion] = useState(seccionDelHash)
+  const [{ seccion, detalle }, setLugar] = useState(leerHash)
 
   // Si hay un token guardado, el servidor confirma quién es (y su rol).
   // Solo se borra si el servidor lo rechaza: un corte de internet no cierra la sesión.
@@ -39,9 +46,16 @@ export default function App() {
   }, [intento])
 
   useEffect(() => {
-    const alCambiar = () => setSeccion(seccionDelHash())
+    const alCambiar = () => setLugar(leerHash())
     window.addEventListener('hashchange', alCambiar)
     return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
+
+  // Si el servidor dice que la sesión venció, desde cualquier sección se vuelve al login
+  useEffect(() => {
+    const alVencer = () => setUsuario(null)
+    window.addEventListener('sesion-vencida', alVencer)
+    return () => window.removeEventListener('sesion-vencida', alVencer)
   }, [])
 
   useEffect(() => {
@@ -87,7 +101,7 @@ export default function App() {
       </aside>
       <main className="contenido">
         <h1>{seccion.texto}</h1>
-        <p className="pendiente">{seccion.falta}</p>
+        {seccion.Vista ? <seccion.Vista detalle={detalle} /> : <p className="pendiente">{seccion.falta}</p>}
       </main>
     </div>
   )

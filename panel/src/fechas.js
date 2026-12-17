@@ -1,0 +1,15 @@
+// Siempre en hora de Argentina, aunque la compu esté configurada en otra zona
+const zona = { timeZone: 'America/Argentina/Buenos_Aires' }
+const hora = new Intl.DateTimeFormat('es-AR', { ...zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const diaYHora = new Intl.DateTimeFormat('es-AR', { ...zona, weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const diaMes = new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', day: 'numeric', month: 'long' })
+const diaMesLocal = new Intl.DateTimeFormat('es-AR', { ...zona, day: 'numeric', month: 'long' })
+
+export const aHora = (momento) => hora.format(new Date(momento))
+export const aDiaYHora = (momento) => diaYHora.format(new Date(momento))
+// Para un momento exacto: en qué día cae en Argentina
+export const aDiaDelMes = (momento) => diaMesLocal.format(new Date(momento))
+// Para un día suelto, "2026-12-29": "29 de diciembre"
+export const aDia = (dia) => diaMes.format(new Date(`${dia}T00:00:00Z`))
+
+export const dias = (n) => (n === 1 ? '1 día' : `${n} días`)

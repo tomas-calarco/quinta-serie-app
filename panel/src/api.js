@@ -23,6 +23,11 @@ export async function api(ruta, { method = 'GET', body } = {}) {
   if (!res.ok) {
     const error = new Error(datos.error ?? 'Algo salió mal. Probá de nuevo.')
     error.status = res.status
+    error.campo = datos.campo
+    if (res.status === 401 && token) {
+      sesion.borrar()
+      window.dispatchEvent(new Event('sesion-vencida'))
+    }
     throw error
   }
   return datos
