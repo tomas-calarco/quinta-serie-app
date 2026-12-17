@@ -1,0 +1,227 @@
+// Esquema de datos de Quinta Serie.
+// Las fechas con hora se guardan en UTC. Las de vencimiento son solo el día (@db.Date), en calendario de Argentina.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  SOCIO
+  RECEPCION
+}
+
+enum MedioPago {
+  EFECTIVO
+  TRANSFERENCIA
+  MERCADO_PAGO
+}
+
+enum EstadoPago {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+}
+
+// Cómo estaba la cuota en el momento del ingreso
+enum EstadoCuota {
+  AL_DIA
+  GRACIA
+  DEBE
+}
+
+enum MedioIngreso {
+  QR
+  // Recepción buscó al socio por nombre o número
+  MANUAL
+  // Botón "Simular ingreso" de la demo
+  DEMO
+}
+
+enum EstadoClase {
+  PROGRAMADA
+  CANCELADA
+}
+
+enum EstadoReserva {
+  CONFIRMADA
+  EN_ESPERA
+  // Se liberó un lugar y está guardado para este socio hasta ofertaVenceEl
+  OFRECIDA
+  CANCELADA
+  // No confirmó a tiempo el lugar ofrecido
+  VENCIDA
+}
+
+enum TipoAviso {
+  CUOTA
+  CLASE
+  NOVEDAD
+}
+
+model Usuario {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  nombre       String
+  passwordHash String
+  rol          Rol      @default(SOCIO)
+  creadoEn     DateTime @default(now())
+
+  socio               Socio?
+  dispositivos        Dispositivo[]
+  pagosCargados       Pago[]
+  ingresosAutorizados Ingreso[]
+}
+
+model Plan {
+  id            Int     @id @default(autoincrement())
+  nombre        String  @unique
+  // Precio mensual en pesos enteros (sin centavos)
+  precio        Int
+  incluyeClases Boolean @default(false)
+  orden         Int     @default(0)
+  socios        Socio[]
+}
+
+model Socio {
+  id        Int      @id @default(autoincrement())
+  // Número que ve la gente, por ejemplo 148 (se muestra como 0148)
+  numero    Int      @unique
+  // Último día cubierto por la cuota
+  venceEl   DateTime @db.Date
+  // false: se dio de baja. No puede usar la app ni entrar.
+  activo    Boolean  @default(true)
+  usuarioId Int      @unique
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  planId    Int
+  plan      Plan     @relation(fields: [planId], references: [id])
+
+  pagos    Pago[]
+  ingresos Ingreso[]
+  reservas Reserva[]
+  avisos   Aviso[]
+
+  @@index([venceEl])
+}
+
+model Pago {
+  id           Int        @id @default(autoincrement())
+  // Copiado del plan al momento de pagar, en pesos enteros
+  monto        Int
+  planNombre   String
+  medio        MedioPago
+  estado       EstadoPago @default(PENDIENTE)
+  // Período que cubre. Se completa cuando el pago queda aprobado.
+  desde        DateTime?  @db.Date
+  hasta        DateTime?  @db.Date
+  creadoEn     DateTime   @default(now())
+  socioId      Int
+  socio        Socio      @relation(fields: [socioId], references: [id], onDelete: Cascade)
+  // Quién lo cargó en el panel (vacío si se pagó con Mercado Pago)
+  cargadoPorId Int?
+  cargadoPor   Usuario?   @relation(fields: [cargadoPorId], references: [id], onDelete: SetNull)
+
+  @@index([socioId, creadoEn])
+  @@index([creadoEn])
+}
+
+model Ingreso {
+  id              Int          @id @default(autoincrement())
+  fecha           DateTime     @default(now())
+  estadoCuota     EstadoCuota
+  // Si entró o no
+  permitido       Boolean
+  medio           MedioIngreso
+  socioId         Int
+  socio           Socio        @relation(fields: [socioId], references: [id], onDelete: Cascade)
+  // Con la cuota vencida: quién de recepción lo dejó pasar igual
+  autorizadoPorId Int?
+  autorizadoPor   Usuario?     @relation(fields: [autorizadoPorId], references: [id], onDelete: SetNull)
+
+  @@index([socioId, fecha])
+  @@index([fecha])
+}
+
+model Actividad {
+  id       Int       @id @default(autoincrement())
+  nombre   String    @unique
+  horarios Horario[]
+  clases   Clase[]
+}
+
+// Horario fijo de la semana. De acá salen las clases con fecha.
+model Horario {
+  id          Int       @id @default(autoincrement())
+  // 0 domingo … 6 sábado
+  diaSemana   Int
+  // "19:00", hora de Argentina
+  hora        String
+  profe       String
+  cupo        Int
+  actividadId Int
+  actividad   Actividad @relation(fields: [actividadId], references: [id], onDelete: Cascade)
+  clases      Clase[]
+
+  @@unique([actividadId, diaSemana, hora])
+}
+
+// Una clase en un día concreto
+model Clase {
+  id          Int         @id @default(autoincrement())
+  inicio      DateTime
+  profe       String
+  cupo        Int
+  estado      EstadoClase @default(PROGRAMADA)
+  actividadId Int
+  actividad   Actividad   @relation(fields: [actividadId], references: [id], onDelete: Cascade)
+  horarioId   Int?
+  horario     Horario?    @relation(fields: [horarioId], references: [id], onDelete: SetNull)
+  reservas    Reserva[]
+
+  @@unique([horarioId, inicio])
+  @@index([inicio])
+}
+
+model Reserva {
+  id            Int           @id @default(autoincrement())
+  estado        EstadoReserva
+  // Ordena la lista de espera: primero el que se anotó antes
+  anotadoEn     DateTime      @default(now())
+  // Hasta cuándo puede confirmar el lugar ofrecido
+  ofertaVenceEl DateTime?
+  claseId       Int
+  clase         Clase         @relation(fields: [claseId], references: [id], onDelete: Cascade)
+  socioId       Int
+  socio         Socio         @relation(fields: [socioId], references: [id], onDelete: Cascade)
+
+  @@unique([claseId, socioId])
+  @@index([claseId, estado, anotadoEn])
+  @@index([socioId])
+  @@index([estado, ofertaVenceEl])
+}
+
+// Bandeja de avisos. Una novedad del gimnasio se guarda una vez por socio, para saber quién la leyó.
+model Aviso {
+  id       Int       @id @default(autoincrement())
+  tipo     TipoAviso
+  titulo   String
+  texto    String
+  leidoEn  DateTime?
+  creadoEn DateTime  @default(now())
+  socioId  Int
+  socio    Socio     @relation(fields: [socioId], references: [id], onDelete: Cascade)
+
+  @@index([socioId, creadoEn])
+}
+
+// Celulares que pidieron recibir avisos. El token lo da Expo.
+model Dispositivo {
+  token     String  @id
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+}
