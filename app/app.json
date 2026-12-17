@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Quinta Serie",
+    "slug": "quinta-serie",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "quintaserie",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F7F9",
+    "ios": {
+      "bundleIdentifier": "com.tomascalarco.quintaserie"
+    },
+    "android": {
+      "package": "com.tomascalarco.quintaserie",
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Quinta Serie",
+      "themeColor": "#F6F7F9",
+      "backgroundColor": "#F6F7F9",
+      "lang": "es"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F6F7F9",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
