@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quinta Serie · Muestra de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#F6F7F9;--blanco:#FFF;--tinta:#0E1116;--gris:#555C68;--borde:#D9DDE3;--borde-control:#7C8490;--azul:#1F3DFF;--azul-oscuro:#162CC2;--azul-suave:#E7EBFF;--verde:#22C46B;--verde-suave:#DDF6E7;--verde-texto:#0B6336;--amarillo:#FFC62E;--amarillo-suave:#FFF1C7;--amarillo-texto:#6E4A00;--rojo:#C81E1E;--rojo-suave:#FDE3E3;--rojo-texto:#A81616;--cond:"Barlow Condensed",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/24px Barlow,sans-serif;color:var(--tinta);background:#E6E9EE;padding:32px 20px 64px}
+main{max-width:1240px;margin:auto}
+svg{display:block;flex:none}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+h1,h2,h3{font-family:var(--cond);font-weight:800;text-wrap:balance}
+h1{font-size:40px;line-height:40px}
+.intro{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+.nota{color:var(--gris);max-width:65ch;margin-bottom:32px}
+.sec{font-size:26px;line-height:28px;margin:48px 0 16px}
+button{font:700 18px/24px Barlow,sans-serif;min-height:56px;padding:0 24px;border-radius:10px;border:0;cursor:pointer}
+.pri{background:var(--azul);color:#fff}.pri:active{background:var(--azul-oscuro)}
+.secu{background:#fff;border:2px solid var(--borde-control);color:var(--tinta)}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+.chico{font-size:14px;line-height:20px;color:var(--gris)}
+/* celulares */
+.cels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),375px));gap:32px;justify-content:center}
+.cel{background:var(--papel);border-radius:20px;overflow:hidden;min-height:760px;display:flex;flex-direction:column}
+.cuerpo{padding:24px 20px;flex:1}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--borde)}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 10px;font-size:14px;line-height:20px;color:var(--gris);border-top:3px solid transparent;margin-top:-1px}
+.tabs .on{color:var(--azul);font-weight:700;border-color:var(--azul)}
+.etq{display:inline-flex;gap:6px;align-items:center;border-radius:4px;padding:4px 8px;font-weight:700}
+.etq .i{width:18px;height:18px;stroke-width:3}
+.ok{background:var(--verde-suave);color:var(--verde-texto)}
+.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.cifra{font:800 88px/80px var(--cond);margin-top:16px}
+.dia{font-size:18px;line-height:26px;margin-bottom:24px}
+.ancho{width:100%}
+.bloque{border-top:1px solid var(--borde);margin-top:24px;padding-top:16px}
+.bloque h3{font-size:26px;line-height:28px;margin-bottom:8px}
+.fila{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.palotes{display:flex;gap:14px;align-items:center;margin-top:8px}
+.num{font:800 40px/40px var(--cond)}
+.qr{background:#fff;border-radius:10px;padding:24px;width:308px;max-width:100%;margin:24px auto 0}
+.qr svg{width:100%;height:auto}
+.barra{height:6px;background:var(--borde);margin-top:20px}.barra i{display:block;height:100%;width:62%;background:var(--tinta)}
+.centro{text-align:center}
+.dias{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px 0}
+.dias span{text-align:center;padding:8px 0;border-radius:10px;font-size:14px;line-height:20px}
+.dias b{display:block;font:800 26px/28px var(--cond)}
+.dias .on{background:var(--azul);color:#fff}
+.oferta{background:var(--azul-suave);border-radius:10px;padding:16px;margin-bottom:8px}
+.oferta h3{font-size:26px;line-height:28px}
+.oferta div{display:grid;gap:8px;margin-top:12px}
+.clase{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--borde)}
+.hora{font:800 26px/28px var(--cond)}
+.clase b{display:block;font-size:18px;line-height:24px}
+.der{text-align:right;font-size:14px;line-height:20px;font-weight:700}
+.der.g{color:var(--gris);font-weight:500}
+/* panel */
+.panel{display:grid;grid-template-columns:220px 1fr;background:var(--papel);border-radius:20px;overflow:hidden}
+nav{background:#fff;border-right:1px solid var(--borde);padding:24px 12px}
+.marca{display:flex;gap:10px;align-items:center;font:800 26px/28px var(--cond);padding:0 12px 24px}
+nav span{display:flex;align-items:center;min-height:48px;padding:0 12px;border-radius:10px;font-weight:500}
+nav .on{background:var(--azul-suave);color:var(--azul-oscuro);font-weight:700}
+.cont{padding:32px;min-width:0}
+.ing{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;margin-top:24px}
+.cam{background:var(--tinta);color:#fff;border-radius:10px;aspect-ratio:1;display:grid;place-items:center}
+.cam svg{width:62%}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input{width:100%;height:56px;border:1px solid var(--borde-control);border-radius:10px;background:#fff;padding:0 16px;font:400 16px Barlow,sans-serif;color:inherit}
+input::placeholder{color:var(--gris)}
+.res{border-radius:10px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.res .gr{font:800 clamp(72px,10vw,120px)/.9 var(--cond)}
+.res .nom{font:800 40px/40px var(--cond)}
+.res p{font-size:18px;line-height:26px}
+.res .i{width:64px;height:64px;stroke-width:3}
+.v{background:var(--verde)}.a{background:var(--amarillo)}.r{background:var(--rojo);color:#fff}
+.otros{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.otros .gr{font-size:72px}.otros .i{width:44px;height:44px}.otros .res{padding:24px}
+.r button{align-self:start;background:#fff;color:var(--tinta)}
+.r :focus-visible{outline-color:#fff}
+@media(max-width:900px){body{padding:20px 0 48px}main>.intro,main>.nota,main>.sec{margin-left:20px;margin-right:20px}.panel,.ing,.otros{grid-template-columns:minmax(0,1fr)}.panel{border-radius:0}nav{border-right:0;border-bottom:1px solid var(--borde);display:flex;overflow-x:auto;padding:12px}.marca{display:none}nav span{white-space:nowrap}.cont{padding:24px 20px}.cam{max-width:300px;width:100%}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="p5" viewBox="0 0 44 40"><g fill="none" stroke-width="5"><path stroke="#0E1116" d="M7 3v34M17 3v34M27 3v34M37 3v34"/><path stroke="#1F3DFF" d="M1 31 43 9"/></g></symbol>
+<symbol id="p3" viewBox="0 0 44 40"><path fill="none" stroke="#0E1116" stroke-width="5" d="M7 3v34M17 3v34M27 3v34"/></symbol>
+<symbol id="si" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+<symbol id="no" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="ojo" viewBox="0 0 24 24"><path d="M12 4v10M12 17v4"/></symbol>
+<symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></symbol>
+<symbol id="cod" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3M20 14v6h-6"/></symbol>
+<symbol id="cuo" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18"/></symbol>
+<symbol id="avi" viewBox="0 0 24 24"><path d="M6 17V10a6 6 0 0 1 12 0v7M3 17h18M10 21h4"/></symbol>
+</svg>
+<main>
+<div class="intro"><svg width="53" height="48" role="img" aria-label="Logo: cuatro palotes cruzados por uno azul"><use href="#p5"/></svg><h1>Quinta Serie</h1></div>
+<p class="nota">Muestra de diseño, no es la app. Socios, horarios y datos inventados (PLACEHOLDER). El QR es un dibujo, no se puede escanear.</p>
+
+<h2 class="sec">App del socio</h2>
+<div class="cels">
+<section class="cel" aria-label="Pantalla Inicio"><div class="cuerpo">
+<div class="cab"><h1>Hola, Lucía</h1><svg width="44" height="40" aria-hidden="true"><use href="#p5"/></svg></div>
+<span class="etq ok"><svg class="i" aria-hidden="true"><use href="#si"/></svg>Al día</span>
+<p class="cifra">12 días</p><p class="dia">para que venza tu cuota, el 29 de diciembre</p>
+<button class="pri ancho">Mostrar mi QR</button>
+<div class="bloque"><h3>Tu próxima clase</h3><div class="fila"><div><b>Funcional</b><p class="chico">Hoy a las 19:00, con Marcos</p></div><span class="etq" style="background:var(--borde)">Reservada</span></div></div>
+<div class="bloque"><h3>Entrenamientos de diciembre</h3><div class="palotes"><span class="num">13</span><svg width="44" height="40" aria-hidden="true"><use href="#p5"/></svg><svg width="44" height="40" aria-hidden="true"><use href="#p5"/></svg><svg width="44" height="40" aria-hidden="true"><use href="#p3"/></svg></div></div>
+</div><div class="tabs" data-on="0"></div></section>
+
+<section class="cel" aria-label="Pantalla Mi QR"><div class="cuerpo">
+<h1>Mi QR</h1><p class="dia" style="margin:8px 0 0">Mostralo en recepción para entrar.</p>
+<div class="qr" id="qr"></div>
+<p class="centro" style="margin-top:16px;font-weight:700;font-size:18px">Lucía Ferreyra</p><p class="centro chico">Socia 0148, Pase libre</p>
+<p class="centro" style="margin-top:16px"><span class="etq ok"><svg class="i" aria-hidden="true"><use href="#si"/></svg>Al día</span></p>
+</div><div class="tabs" data-on="2"></div></section>
+
+<section class="cel" aria-label="Pantalla Clases"><div class="cuerpo">
+<h1>Clases</h1>
+<div class="dias"><span class="on">jue<b>17</b></span><span>vie<b>18</b></span><span>sáb<b>19</b></span><span>lun<b>21</b></span><span>mar<b>22</b></span><span>mié<b>23</b></span></div>
+<div class="oferta"><h3>Se liberó un lugar en Spinning</h3><p>Hoy a las 20:00. Confirmá antes de las 18:40 o pasa al siguiente.</p><div><button class="pri">Confirmar lugar</button><button class="secu">Dejarlo pasar</button></div></div>
+<div class="clase"><span class="hora">18:00</span><div><b>Yoga</b><span class="chico">con Inés</span></div><span class="der">6 lugares</span></div>
+<div class="clase"><span class="hora">19:00</span><div><b>Funcional</b><span class="chico">con Marcos</span></div><span class="der">Reservada</span></div>
+<div class="clase"><span class="hora">20:00</span><div><b>Spinning</b><span class="chico">con Dani</span></div><span class="der g">Completa,<br>3 en espera</span></div>
+</div><div class="tabs" data-on="1"></div></section>
+</div>
+
+<h2 class="sec">Panel de recepción</h2>
+<div class="panel"><nav aria-label="Secciones del panel"><div class="marca"><svg width="33" height="30" aria-hidden="true"><use href="#p5"/></svg>Quinta Serie</div><span class="on">Ingreso</span><span>Socios</span><span>Pagos</span><span>Clases</span><span>Novedades</span><span>Resumen</span></nav>
+<div class="cont"><h1>Ingreso</h1><div class="ing">
+<div><div class="cam" role="img" aria-label="Cámara lista para escanear"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="4"><path d="M4 26V4h22M74 4h22v22M96 74v22H74M26 96H4V74"/></svg></div>
+<label for="b">Buscar socio</label><input id="b" placeholder="Nombre o número"></div>
+<div class="res v"><div class="fila"><span class="gr">PASA</span><svg class="i" aria-hidden="true"><use href="#si"/></svg></div><div><p class="nom">Lucía Ferreyra</p><p>Socia 0148, Pase libre. Cuota al día hasta el 29 de diciembre.</p></div></div>
+</div>
+<div class="otros">
+<div class="res a"><div class="fila"><span class="gr">PASA</span><svg class="i" aria-hidden="true"><use href="#ojo"/></svg></div><div><p class="nom">Bruno Sosa</p><p>Cuota vencida el 15. Puede entrar hasta mañana.</p></div></div>
+<div class="res r"><div class="fila"><span class="gr">NO PASA</span><svg class="i" aria-hidden="true"><use href="#no"/></svg></div><div><p class="nom">Carla Medina</p><p>Cuota vencida el 6 de diciembre.</p></div><button>Dejar pasar igual</button></div>
+</div></div></div>
+</main>
+<script>
+const T=[['casa','Inicio'],['cal','Clases'],['cod','Mi QR'],['cuo','Cuota'],['avi','Avisos']]
+document.querySelectorAll('.tabs').forEach(t=>{t.innerHTML=T.map(([i,n],k)=>`<span class="${k==t.dataset.on?'on':''}"><svg class="i" aria-hidden="true"><use href="#${i}"/></svg>${n}</span>`).join('')})
+// Dibujo con forma de QR (no es un código real)
+const N=25;let s=7,d='';const az=()=>(s=s*16807%2147483647)/2147483647
+const esq=(x,y)=>(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9)
+for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!esq(x,y)&&az()>.52)d+=`M${x} ${y}h1v1h-1z`
+const ojo=(x,y)=>`M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5zM${x+2} ${y+2}h3v3h-3z`
+d+=ojo(0,0)+ojo(N-7,0)+ojo(0,N-7)
+document.getElementById('qr').innerHTML=`<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" role="img" aria-label="Dibujo de un código QR"><path fill="#0E1116" d="${d}"/></svg><div class="barra"><i></i></div><p class="centro chico" style="margin-top:8px">Cambia en 12 segundos</p>`
+</script>
+</body></html>

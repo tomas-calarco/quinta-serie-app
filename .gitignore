@@ -1,0 +1,7 @@
+node_modules
+.env
+.DS_Store
+.playwright-mcp
+
+# Archivo de Firebase (a EAS se sube como variable secreta)
+google-services.json
