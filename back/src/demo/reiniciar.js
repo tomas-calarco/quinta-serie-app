@@ -42,7 +42,7 @@ export async function reiniciarDemo(ahora = new Date()) {
       const pagos = []
       const ingresos = []
       for (const f of fichas) {
-        const usuario = await guardarUsuario(f.email, { nombre: f.nombre, rol: 'SOCIO', passwordHash: f.passwordHash })
+        const usuario = await guardarUsuario(f.email, { nombre: f.nombre, rol: 'SOCIO', passwordHash: f.passwordHash, activacionHash: null, activacionVenceEl: null })
         const venceEl = sumarDias(hoy, f.venceEn)
         const plan = planes[f.plan]
         const socio = await tx.socio.create({

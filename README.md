@@ -4,7 +4,7 @@ App de socios para **Quinta Serie**, un gimnasio de barrio **inventado** (pieza 
 
 > Proyecto de demostración: el negocio, las personas, los precios y las cuentas son inventados (`PLACEHOLDER`).
 >
-> **En construcción.** Hecho: base, login y pantalla de inicio. Falta: ingreso con QR, cuota, clases, avisos y publicación.
+> **En construcción.** Hecho: base, login, socios e ingreso con QR. Falta: cuota, clases, avisos y publicación.
 
 ## Partes
 
@@ -26,6 +26,13 @@ Son públicas a propósito, para que cualquiera pueda probar la demo. No son con
 | Bruno, en días de gracia | `bruno@quinta-serie.test` | app |
 | Carla, con la cuota vencida | `carla@quinta-serie.test` | app |
 | Recepción | `recepcion@quinta-serie.test` | panel |
+
+## Cómo funciona el ingreso
+
+- La app muestra un QR que cambia cada 20 segundos. Lo firma el servidor, así que no se puede inventar, y una captura vence enseguida.
+- Recepción lo lee con la cámara desde el panel (sección Ingreso) y ve PASA o NO PASA según la cuota. Si debe, puede dejarlo pasar igual y queda anotado quién lo autorizó.
+- Sin una segunda pantalla con cámara, el botón "Simular ingreso" de la app hace de cuenta que lo leyeron (solo con `MODO_DEMO=true`).
+- Cada socio nuevo recibe un código para activar su cuenta y elegir su contraseña. Sirve una vez y dura 7 días.
 
 ## Correrlo en tu compu
 
@@ -60,6 +67,7 @@ Necesitás Node 22 o más nuevo. En Windows con PowerShell usá `npm.cmd` y `npx
 ## Seguridad
 
 - Las contraseñas se guardan con hash (bcrypt) y la sesión es un token JWT firmado por el servidor.
+- Del código de activación se guarda solo una huella. Crear una contraseña nueva cierra las sesiones anteriores.
 - Cada pedido a la API se valida en el servidor: cada socio ve solo lo suyo.
 - Las claves van en `.env` (no se suben). En el repo solo están los `.env.example` sin valores.
 

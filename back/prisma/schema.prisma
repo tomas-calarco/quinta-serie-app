@@ -63,12 +63,18 @@ enum TipoAviso {
 }
 
 model Usuario {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique
-  nombre       String
-  passwordHash String
-  rol          Rol      @default(SOCIO)
-  creadoEn     DateTime @default(now())
+  id                Int       @id @default(autoincrement())
+  email             String    @unique
+  nombre            String
+  // Vacío hasta que el socio activa su cuenta con el código que le da recepción
+  passwordHash      String?
+  // Código de activación: se guarda su huella, nunca el código. Sirve una sola vez.
+  activacionHash    String?   @unique
+  activacionVenceEl DateTime?
+  // Las sesiones abiertas antes de este momento no valen (cambia al crear una contraseña nueva)
+  accesoDesde       DateTime  @default(now())
+  rol               Rol       @default(SOCIO)
+  creadoEn          DateTime  @default(now())
 
   socio               Socio?
   dispositivos        Dispositivo[]
