@@ -6,6 +6,7 @@ import { Boton, EstadoCuota, MensajeError, Pantalla, Problema, Titulo } from '@/
 import { api, type DatosQr } from '@/lib/api';
 import { hora } from '@/lib/fechas';
 import { useSesion } from '@/lib/sesion';
+import { useBrilloAlto } from '@/lib/use-brillo';
 import { useConsulta } from '@/lib/use-consulta';
 import { color, espacio, radio, tipo } from '@/tema';
 
@@ -25,6 +26,14 @@ export default function PantallaQr() {
     return () => clearInterval(r);
   }, []);
 
+  // Hora del servidor: la del celular más la diferencia. Así anda aunque el celular esté atrasado.
+  const ahora = datos ? Math.max(reloj, recibidoEn) + (datos.ahora - recibidoEn) : 0;
+  const actual = datos?.codigos.find((c) => ahora >= c.desde && ahora < c.hasta);
+  const ultimoIngreso = datos?.ultimoIngreso;
+  const clave = ultimoIngreso ? `${ultimoIngreso.id}-${ultimoIngreso.permitido}` : '';
+  const reciente = ultimoIngreso && clave !== visto && ahora - new Date(ultimoIngreso.fecha).getTime() < MS_RECIENTE ? ultimoIngreso : null;
+  useBrilloAlto(Boolean(actual) && !reciente?.permitido);
+
   if (!datos) {
     return (
       <Pantalla>
@@ -36,12 +45,7 @@ export default function PantallaQr() {
     );
   }
 
-  // Hora del servidor: la del celular más la diferencia. Así anda aunque el celular esté atrasado.
-  const ahora = Math.max(reloj, recibidoEn) + (datos.ahora - recibidoEn);
-  const actual = datos.codigos.find((c) => ahora >= c.desde && ahora < c.hasta);
-  const { ultimoIngreso, cuota, entrenamientosDelMes } = datos;
-  const clave = ultimoIngreso ? `${ultimoIngreso.id}-${ultimoIngreso.permitido}` : '';
-  const reciente = ultimoIngreso && clave !== visto && ahora - new Date(ultimoIngreso.fecha).getTime() < MS_RECIENTE ? ultimoIngreso : null;
+  const { cuota, entrenamientosDelMes } = datos;
 
   if (reciente?.permitido) {
     return (
