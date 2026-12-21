@@ -68,7 +68,7 @@ export default function PantallaQr() {
       <Titulo>Mi QR</Titulo>
       <View style={estilos.bloque}>
         <EstadoCuota estado={cuota.estado} />
-        {reciente ? <MensajeError>No pudiste pasar porque tu cuota está vencida. Hablá con recepción.</MensajeError> : null}
+        {reciente && cuota.estado === 'DEBE' ? <MensajeError>No pudiste pasar porque tu cuota está vencida. Hablá con recepción.</MensajeError> : null}
         <Text style={tipo.cuerpoL}>
           {cuota.estado === 'DEBE' ? 'Para entrar tenés que ponerte al día.' : 'Mostralo en la entrada, frente a la cámara.'}
         </Text>
