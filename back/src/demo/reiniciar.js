@@ -3,7 +3,8 @@ import bcrypt from 'bcryptjs'
 import { prisma } from '../db.js'
 import { estadoCuota } from '../reglas/cuota.js'
 import { diaDeLaSemana, diaEnArgentina, diaParaBase, momentoEnArgentina, sumarDias, sumarMeses } from '../reglas/fechas.js'
-import { ANOTADOS, DIAS_DE_CLASES, HORARIOS, PASSWORD_DEMO, PLANES, RECEPCION, SOCIOS_DEMO, SOCIOS_DE_RELLENO } from './datos.js'
+import { REGLAS } from '../config.js'
+import { ANOTADOS, HORARIOS, PASSWORD_DEMO, PLANES, RECEPCION, SOCIOS_DEMO, SOCIOS_DE_RELLENO } from './datos.js'
 
 const MINUTO = 60 * 1000
 
@@ -79,7 +80,7 @@ export async function reiniciarDemo(ahora = new Date()) {
       const horarios = await tx.horario.createManyAndReturn({
         data: HORARIOS.flatMap(({ dias, actividad, ...h }) => dias.map((diaSemana) => ({ ...h, diaSemana, actividadId: actividades[actividad].id }))),
       })
-      const dias = Array.from({ length: DIAS_DE_CLASES }, (_, n) => sumarDias(hoy, n))
+      const dias = Array.from({ length: REGLAS.diasDeClases }, (_, n) => sumarDias(hoy, n))
       const clases = await tx.clase.createManyAndReturn({
         data: dias.flatMap((dia) =>
           horarios

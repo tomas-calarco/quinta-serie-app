@@ -4,7 +4,7 @@ App de socios para **Quinta Serie**, un gimnasio de barrio **inventado** (pieza 
 
 > Proyecto de demostración: el negocio, las personas, los precios y las cuentas son inventados (`PLACEHOLDER`).
 >
-> **En construcción.** Hecho: base, login, socios, ingreso con QR y cuota. Falta: clases, avisos y publicación.
+> **En construcción.** Hecho: base, login, socios, ingreso con QR, cuota y clases. Falta: avisos y publicación.
 
 ## Partes
 
@@ -45,6 +45,15 @@ Son públicas a propósito, para que cualquiera pueda probar la demo. No son con
 - El botón "Simular pago" aprueba la cuota sin pasar por Mercado Pago (solo con `MODO_DEMO=true`).
 - El socio paga desde la app con Mercado Pago, en modo prueba. El monto lo pone el servidor, y el pago se confirma preguntándole a Mercado Pago, nunca por lo que dice el navegador.
 - Sin `MP_ACCESS_TOKEN` en el `.env` del back, la app solo ofrece pagar en recepción.
+
+## Cómo funcionan las clases
+
+- El socio ve los próximos 7 días. Reserva si está al día (o en gracia) y su plan incluye clases. Puede cancelar hasta 2 horas antes.
+- El cupo lo controla el servidor en cada reserva: si dos personas quieren el último lugar a la vez, entra una sola.
+- Si está completa, se anota en la lista de espera. Cuando se libera un lugar se le guarda al primero, que tiene 30 minutos para confirmarlo. Si no responde o lo deja pasar, sale de la lista y le toca al que sigue.
+- De 22 a 8 ese tiempo no corre. Si falta una hora o menos para la clase, el lugar no se guarda: es del primero que lo toma.
+- El botón "Simular avance de la lista" muestra cómo avanza sin esperar (solo con `MODO_DEMO=true`).
+- Recepción crea horarios semanales, cambia profe y cupo, ve los anotados y cancela una clase o todas las que siguen.
 
 ## Correrlo en tu compu
 

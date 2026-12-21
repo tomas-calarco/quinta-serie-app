@@ -26,3 +26,26 @@ export function leerFicha(body, { obligatorios = false } = {}) {
 }
 
 export const esId = (n) => Number.isInteger(n) && n > 0 && n < 2 ** 31
+
+const limpio = (texto) => String(texto ?? '').trim().replace(/\s+/g, ' ')
+
+// Lo que se puede cambiar de una clase
+export function leerClase(body) {
+  const profe = limpio(body?.profe)
+  const { cupo } = body ?? {}
+  if (profe.length < 2 || profe.length > 40) return { error: 'Escribí quién da la clase.', campo: 'profe' }
+  if (!Number.isInteger(cupo) || cupo < 1 || cupo > 100) return { error: 'El cupo tiene que ser un número entre 1 y 100.', campo: 'cupo' }
+  return { datos: { profe, cupo } }
+}
+
+// Un horario nuevo: la misma clase, a la misma hora, uno o más días por semana (0 domingo … 6 sábado)
+export function leerHorario(body) {
+  const actividad = limpio(body?.actividad)
+  if (actividad.length < 2 || actividad.length > 30) return { error: 'Escribí el nombre de la clase.', campo: 'actividad' }
+  const dias = Array.isArray(body?.dias) ? [...new Set(body.dias)] : []
+  if (!dias.length || !dias.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)) return { error: 'Elegí al menos un día.', campo: 'dias' }
+  const hora = String(body?.hora ?? '')
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) return { error: 'Elegí la hora.', campo: 'hora' }
+  const { datos, ...mal } = leerClase(body)
+  return datos ? { datos: { actividad, dias, hora, ...datos } } : mal
+}

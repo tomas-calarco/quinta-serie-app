@@ -18,6 +18,18 @@ export const REGLAS = {
   // Si el mismo socio vuelve a pasar antes de esto, se avisa: puede ser un QR prestado
   minutosEntreIngresos: 10,
 
+  // Clases. Se cancela hasta estas horas antes.
+  horasCancelar: 2,
+  // Cuánto se le guarda un lugar al que sigue en la lista de espera, sin contar la noche
+  minutosConfirmar: 30,
+  pausaDesde: '22:00',
+  pausaHasta: '08:00',
+  // Desde estos minutos antes de la clase el lugar no se guarda: es del primero que lo toma
+  minutosParaTodos: 60,
+  // Cuántos días ve el socio en la agenda y cuántos quedan cargados
+  diasAgenda: 7,
+  diasDeClases: 14,
+
   // Cuánto dura el código para activar la cuenta
   diasActivacion: 7,
 }

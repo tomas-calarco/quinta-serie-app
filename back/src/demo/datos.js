@@ -39,7 +39,5 @@ export const HORARIOS = [
   { actividad: 'Funcional', hora: '10:00', profe: 'Marcos', cupo: 12, dias: [6] },
   { actividad: 'Spinning', hora: '11:00', profe: 'Dani', cupo: 8, dias: [6] },
 ]
-// Cuántos días de clases quedan cargados, contando hoy
-export const DIAS_DE_CLASES = 14
 // Cuántos socios de relleno se anotan en cada actividad. Spinning queda completa y con lista de espera.
 export const ANOTADOS = { Funcional: 7, Yoga: 6, Spinning: 10 }
