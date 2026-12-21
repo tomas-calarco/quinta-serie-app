@@ -102,7 +102,7 @@ export default function Ingreso() {
             <li key={i.id} className="fila-ingreso">
               <time dateTime={i.fecha}>{aHora(i.fecha)}</time>
               <span>
-                <a href={`#socios/${i.socio.id}`}>{i.socio.nombre}</a>
+                <a className="enlace" href={`#socios/${i.socio.id}`}>{i.socio.nombre}</a>
                 <span className="chico">{notaDe(i)}</span>
               </span>
               <Estado estado={i.estadoCuota} />

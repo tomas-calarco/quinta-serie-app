@@ -59,7 +59,7 @@ function Lista({ id, titulo, vacio, personas }) {
         {personas.map((a) => (
           <li key={a.id} className="fila-buscar">
             <span>
-              <a href={`#socios/${a.socioId}`}>{a.nombre}</a> <span className="chico">{numeroSocio(a.numero)}</span>
+              <a className="enlace" href={`#socios/${a.socioId}`}>{a.nombre}</a> <span className="chico">{numeroSocio(a.numero)}</span>
               {a.estado === 'OFRECIDA' && <span className="chico"> · Tiene un lugar para confirmar hasta el {aDiaYHora(a.ofertaVenceEl)}</span>}
               {a.sinClases && <span className="chico"> · Cambió a un plan sin clases</span>}
             </span>
@@ -134,9 +134,10 @@ function Cancelar({ clase, ruta, alGuardar, onCerrar }) {
   }
 
   const { confirmados } = clase
+  const conAviso = confirmados + clase.ofrecidos + clase.enEspera > 0
   return (
     <div className="confirmar">
-      <p>{confirmados ? `Hay ${confirmados === 1 ? '1 persona anotada' : `${confirmados} personas anotadas`}. ` : ''}Les llega un aviso y en la app la ven como cancelada. No se puede deshacer.</p>
+      <p>{confirmados ? `Hay ${confirmados === 1 ? '1 persona anotada' : `${confirmados} personas anotadas`}. ` : ''}{conAviso ? 'Les llega un aviso y en la app la ven como cancelada.' : 'En la app se ve como cancelada.'} No se puede deshacer.</p>
       {clase.semanal && <Alcance valor={siguientes} onCambiar={setSiguientes} deshabilitado={guardando} />}
       {siguientes && <p>El horario se deja de dar: no se crean más clases.</p>}
       {error && <p className="error" role="alert">{error}</p>}

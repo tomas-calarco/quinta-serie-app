@@ -27,7 +27,7 @@ export default function FilaPago({ pago, socio, alCambiar }) {
   return (
     <li className="fila-pago">
       <div>
-        {socio && <a href={`#socios/${socio.id}`}>{socio.nombre} <span className="chico">{numeroSocio(socio.numero)}</span></a>}
+        {socio && <a className="enlace" href={`#socios/${socio.id}`}>{socio.nombre} <span className="chico">{numeroSocio(socio.numero)}</span></a>}
         <p>{pago.automatico ? 'Renovación automática' : MEDIOS[pago.medio]}, {aDiaYHora(pago.fecha)}</p>
         <p className="chico">
           {anulado ? 'Anulado' : pago.tipo === 'DIFERENCIA' ? `Cambio a ${pago.plan}` : `${pago.plan}, hasta el ${aDia(pago.hasta)}`}

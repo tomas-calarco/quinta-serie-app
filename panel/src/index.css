@@ -101,6 +101,11 @@ a.boton:hover { color: var(--blanco); }
 .filas { list-style: none; padding: 0; }
 .filas > li { border-top: 1px solid var(--borde); }
 
+/* Un nombre que lleva a la ficha: 48px para tocar, aunque el texto sea más bajo */
+.enlace { position: relative; display: inline-block; padding: 4px 0; font-weight: 500; overflow-wrap: anywhere; }
+.enlace::after { content: ''; position: absolute; inset: -8px 0; }
+.acciones > a:not(.boton) { display: inline-flex; align-items: center; min-height: 48px; }
+
 /* Estado de la cuota: ícono y palabra */
 .estado { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; font-weight: 700; white-space: nowrap; }
 .estado--verde { background: var(--verde-suave); color: var(--verde-texto); }
@@ -132,7 +137,6 @@ a.boton:hover { color: var(--blanco); }
 .fila-ingreso { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; }
 .fila-ingreso time { font-weight: 700; font-variant-numeric: tabular-nums; }
 .fila-ingreso .chico { display: block; }
-.fila-ingreso a { display: inline-block; padding: 4px 0; font-weight: 500; overflow-wrap: anywhere; }
 .fila-buscar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 64px; padding: 8px 0; }
 .fila-buscar > :first-child { flex: 1 1 160px; }
 
@@ -165,7 +169,6 @@ a.boton:hover { color: var(--blanco); }
 .fila-pago { display: grid; grid-template-columns: minmax(0, 1fr) auto 72px; align-items: center; gap: 4px 12px; min-height: 64px; padding: 12px 0; }
 .fila-pago > strong { grid-column: 2; font-variant-numeric: tabular-nums; }
 .fila-pago > .boton { grid-column: 3; padding: 0; }
-.fila-pago a { display: inline-block; padding: 4px 0; font-weight: 500; overflow-wrap: anywhere; }
 .fila-pago__confirmar { grid-column: 1 / -1; margin-top: 8px; }
 .anulado { color: var(--gris); text-decoration: line-through; }
 .opciones { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; border: 0; }

@@ -1,4 +1,5 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import { useEffect } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSinLeer } from '@/lib/use-sin-leer';
 import { ANCHO_MAXIMO_WEB, color, fuente } from '@/tema';
@@ -15,7 +16,13 @@ export const PESTANAS: { name: string; titulo: string; icono: NombreIcono }[] = 
 
 // Barra de pestañas de DESIGN.md: la activa en azul, con una raya arriba
 export function BarraPestanas({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const sinLeer = useSinLeer(state.routes[state.index].name);
+  const abierta = state.routes[state.index].name;
+  const sinLeer = useSinLeer(abierta);
+  // En la web, el título de la pestaña del navegador dice en qué pantalla está
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    document.title = `${PESTANAS.find((p) => p.name === abierta)?.titulo ?? 'Inicio'} · Quinta Serie`;
+  }, [abierta]);
   return (
     <View style={[estilos.barra, { paddingBottom: insets.bottom }]}>
       <View role="tablist" style={estilos.fila}>
@@ -59,7 +66,7 @@ const estilos = StyleSheet.create({
   focoAdentro: { outlineOffset: -3 } as object,
   nuevos: {
     position: 'absolute', top: -6, left: 14, minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, overflow: 'hidden',
-    backgroundColor: color.azul, color: color.blanco, fontFamily: fuente.textoBold, fontSize: 13, lineHeight: 20, textAlign: 'center',
+    backgroundColor: color.azul, color: color.blanco, fontFamily: fuente.textoBold, fontSize: 14, lineHeight: 20, textAlign: 'center',
   },
   texto: { fontFamily: fuente.texto, fontSize: 14, lineHeight: 20 },
 });
