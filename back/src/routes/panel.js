@@ -18,11 +18,12 @@ import { enviarPendientes } from '../avisos/avisos.js'
 import { panelClasesRouter } from './panel-clases.js'
 import { panelNovedadesRouter } from './panel-novedades.js'
 import { CON_QUIEN, pagoPublico, panelPagosRouter } from './panel-pagos.js'
+import { panelResumenRouter } from './panel-resumen.js'
 
 // Todo lo del panel es solo para recepción
 export const panelRouter = Router()
 panelRouter.use(requerirAuth('RECEPCION'), aplicarPlanes)
-panelRouter.use(panelPagosRouter, panelClasesRouter, panelNovedadesRouter)
+panelRouter.use(panelPagosRouter, panelClasesRouter, panelNovedadesRouter, panelResumenRouter)
 
 panelRouter.param('id', (req, res, next, valor) => {
   req.idPedido = Number(valor)

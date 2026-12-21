@@ -6,16 +6,16 @@ import Ingreso from './ingreso/Ingreso.jsx'
 import Novedades from './novedades/Novedades.jsx'
 import Pagos from './pagos/Pagos.jsx'
 import Palotes from './Palotes.jsx'
+import Resumen from './resumen/Resumen.jsx'
 import Socios from './socios/Socios.jsx'
 
-// Las que tienen "falta" se completan en su etapa del plan
 const SECCIONES = [
   { id: 'ingreso', texto: 'Ingreso', Vista: Ingreso },
   { id: 'socios', texto: 'Socios', Vista: Socios },
   { id: 'pagos', texto: 'Pagos', Vista: Pagos },
   { id: 'clases', texto: 'Clases', Vista: Clases },
   { id: 'novedades', texto: 'Novedades', Vista: Novedades },
-  { id: 'resumen', texto: 'Resumen', falta: 'Acá va el resumen del día, en la etapa 7.' },
+  { id: 'resumen', texto: 'Resumen', Vista: Resumen },
 ]
 
 // "#socios/12" es la sección Socios con el detalle "12"
@@ -104,7 +104,7 @@ export default function App() {
       </aside>
       <main className="contenido">
         <h1>{seccion.texto}</h1>
-        {seccion.Vista ? <seccion.Vista detalle={detalle} /> : <p className="pendiente">{seccion.falta}</p>}
+        <seccion.Vista detalle={detalle} />
       </main>
     </div>
   )

@@ -4,7 +4,7 @@ App de socios para **Quinta Serie**, un gimnasio de barrio **inventado** (pieza 
 
 > Proyecto de demostración: el negocio, las personas, los precios y las cuentas son inventados (`PLACEHOLDER`).
 >
-> **En construcción.** Hecho: base, login, socios, ingreso con QR, cuota, clases y avisos. Falta: resumen del panel y publicación.
+> **En construcción.** Hecho: base, login, socios, ingreso con QR, cuota, clases, avisos y resumen del día. Falta: publicación.
 
 ## Partes
 

@@ -33,6 +33,8 @@ export const REGLAS = {
   // Avisos. Días antes del vencimiento, y a qué hora salen los de cuota.
   diasAvisoCuota: 3,
   horaAvisoCuota: '09:00',
+  // El resumen del panel muestra las cuotas que vencen en estos días
+  diasPorVencer: 7,
   // Recordatorio de una clase reservada, cuando todavía se puede cancelar. Si cae de madrugada, sale la noche anterior.
   minutosRecordatorio: 150,
   horaRecordatorioNoche: '21:00',

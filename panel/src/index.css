@@ -94,7 +94,6 @@ a.boton:hover { color: var(--blanco); }
 .lateral a[aria-current] { background: var(--azul-suave); color: var(--azul-oscuro); font-weight: 700; }
 .lateral__salir { margin-top: auto; align-self: start; }
 .contenido { padding: 32px; max-width: 1344px; }
-.pendiente { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--borde); font-size: 18px; line-height: 26px; color: var(--gris); }
 
 .contenido > h1 { margin-bottom: 24px; }
 .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
@@ -186,6 +185,15 @@ a.boton:hover { color: var(--blanco); }
 .novedad { display: grid; gap: 8px; max-width: 68ch; padding: 16px 0; }
 .novedad__texto { white-space: pre-line; overflow-wrap: anywhere; }
 
+/* Resumen */
+.resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 32px; align-items: start; }
+.resumen > section { display: grid; gap: 8px; }
+.cifra { display: block; font: 800 88px/80px var(--condensada); }
+.fila-resumen { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 0; }
+.fila-resumen .chico { display: block; }
+.fila-resumen time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.resumen .boton--quieto { margin-left: -12px; }
+
 /* Clases */
 .agenda { display: grid; gap: 32px; }
 .agenda__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
@@ -202,6 +210,7 @@ a.boton:hover { color: var(--blanco); }
 @media (max-width: 900px) {
   .agenda__dias { grid-template-columns: minmax(0, 1fr); }
   .pagos { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .resumen { grid-template-columns: minmax(0, 1fr); }
   .pagos__total { font-size: 64px; line-height: 60px; }
   .fila-pago { grid-template-columns: minmax(0, 1fr) auto; }
   .fila-pago > .boton { grid-column: 2; }

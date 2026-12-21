@@ -14,6 +14,14 @@ export function detalleCuota({ estado, venceEl, graciaHasta, diasRestantes }) {
   return `Debe la cuota hace ${dias(-diasRestantes)}`
 }
 
+// Más corto, para las listas
+export function cuandoVence({ venceEl, diasRestantes }) {
+  if (diasRestantes === 0) return 'Vence hoy'
+  if (diasRestantes === 1) return 'Vence mañana'
+  if (diasRestantes > 1) return `Vence el ${aDia(venceEl)}`
+  return `Venció hace ${dias(-diasRestantes)}`
+}
+
 const sinTildes = (texto) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 // Busca por nombre (sin importar tildes ni el orden) o por número de socio
