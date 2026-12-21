@@ -57,6 +57,9 @@ export type Clase = {
 type Motivo = 'PLAN' | 'DEBE' | 'PLAN_SIGUIENTE' | 'BAJA' | null;
 export type DatosClases = { hoy: string; dias: string[]; ofertas: Clase[]; motivo: Motivo; clases: (Clase & { motivo: Motivo })[]; esDemo: boolean };
 
+export type Aviso = { id: number; tipo: 'CUOTA' | 'CLASE' | 'NOVEDAD'; titulo: string; texto: string; dia: string; creadoEn: string; leido: boolean };
+export type DatosAvisos = { hoy: string; avisos: Aviso[] };
+
 // Los momentos (ahora, desde, hasta) son milisegundos, en hora del servidor
 export type DatosQr = {
   ahora: number;

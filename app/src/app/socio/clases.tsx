@@ -146,7 +146,7 @@ function Fila({ clase: c, esDemo, abierta, alTocar, alCambiar }: FilaProps) {
               {ultimaHora}
               <Boton texto="Tomar el lugar" textoCargando="Reservando…" cargando={ocupado === 'reservar'} deshabilitado={Boolean(ocupado)} onPress={() => reservar()} />
             </>
-          ) : <Text style={tipo.cuerpo}>Si se libera un lugar y te toca, te lo guardamos 30 minutos para que lo confirmes. De 22 a 8 el tiempo no corre.</Text>}
+          ) : <Text style={tipo.cuerpo}>Si se libera un lugar y te toca, te avisamos y te lo guardamos 30 minutos para que lo confirmes. De 22 a 8 el tiempo no corre.</Text>}
           <Boton texto="Salir de la lista" variante="quieto" deshabilitado={Boolean(ocupado)} onPress={soltar} />
         </>
       );

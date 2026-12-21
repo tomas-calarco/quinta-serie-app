@@ -1,5 +1,6 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSinLeer } from '@/lib/use-sin-leer';
 import { ANCHO_MAXIMO_WEB, color, fuente } from '@/tema';
 import { Icono, type NombreIcono } from './dibujos';
 import { foco } from './ui';
@@ -14,6 +15,7 @@ export const PESTANAS: { name: string; titulo: string; icono: NombreIcono }[] = 
 
 // Barra de pestañas de DESIGN.md: la activa en azul, con una raya arriba
 export function BarraPestanas({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
+  const sinLeer = useSinLeer(state.routes[state.index].name);
   return (
     <View style={[estilos.barra, { paddingBottom: insets.bottom }]}>
       <View role="tablist" style={estilos.fila}>
@@ -22,6 +24,7 @@ export function BarraPestanas({ state, emitter, navigateToTab, insets }: BottomT
           if (!p) return null;
           const activa = state.index === i;
           const tinta = activa ? color.azul : color.gris;
+          const nuevos = ruta.name === 'avisos' ? sinLeer : 0;
           const abrir = () => {
             const evento = emitter.emit({ type: 'tabPress', target: ruta.key, canPreventDefault: true });
             if (!activa && !evento.defaultPrevented) navigateToTab(ruta.key);
@@ -31,10 +34,14 @@ export function BarraPestanas({ state, emitter, navigateToTab, insets }: BottomT
               key={ruta.key}
               role="tab"
               aria-selected={activa}
+              aria-label={nuevos ? `${p.titulo}, ${nuevos} sin leer` : p.titulo}
               onPress={abrir}
               style={({ focused }: { pressed: boolean; focused?: boolean }) => [estilos.pestana, activa && estilos.activa, focused && foco, focused && estilos.focoAdentro]}
             >
-              <Icono nombre={p.icono} tinta={tinta} />
+              <View>
+                <Icono nombre={p.icono} tinta={tinta} />
+                {nuevos ? <Text style={estilos.nuevos}>{nuevos > 9 ? '9+' : nuevos}</Text> : null}
+              </View>
               <Text style={[estilos.texto, { color: tinta }, activa && { fontFamily: fuente.textoBold }]}>{p.titulo}</Text>
             </Pressable>
           );
@@ -50,5 +57,9 @@ const estilos = StyleSheet.create({
   pestana: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 8, paddingBottom: 10, marginTop: -1, borderTopWidth: 3, borderTopColor: 'transparent' },
   activa: { borderTopColor: color.azul },
   focoAdentro: { outlineOffset: -3 } as object,
+  nuevos: {
+    position: 'absolute', top: -6, left: 14, minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, overflow: 'hidden',
+    backgroundColor: color.azul, color: color.blanco, fontFamily: fuente.textoBold, fontSize: 13, lineHeight: 20, textAlign: 'center',
+  },
   texto: { fontFamily: fuente.texto, fontSize: 14, lineHeight: 20 },
 });

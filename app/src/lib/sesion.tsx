@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { almacen } from './almacen';
 import { api, ErrorApi, type Usuario } from './api';
+import { desactivarNotificaciones } from './avisos';
 
 const CLAVE = 'qs-token';
 
@@ -66,10 +67,12 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const activar = (codigo: string, password: string) => abrirSesion('/api/auth/activar', { codigo, password });
 
   const salir = useCallback(async () => {
+    // Sin esperar la respuesta: con mala señal la sesión se cierra igual
+    if (token) desactivarNotificaciones(token);
     await almacen.borrar(CLAVE);
     setToken(null);
     setUsuario(null);
-  }, []);
+  }, [token]);
 
   return (
     <SesionContexto.Provider value={{ usuario, token, cargando, errorConexion, reintentar, entrar, activar, salir }}>

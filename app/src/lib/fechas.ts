@@ -17,6 +17,12 @@ export function diaRelativo(dia: string, hoy: string) {
   return `El ${DIAS[aFecha(dia).getUTCDay()]} ${aFecha(dia).getUTCDate()}`;
 }
 
+// "Hoy", "Ayer" o "12 de diciembre"
+export function diaPasado(dia: string, hoy: string) {
+  const pasaron = diasEntre(dia, hoy);
+  return pasaron === 0 ? 'Hoy' : pasaron === 1 ? 'Ayer' : fechaLarga(dia);
+}
+
 export const diaCorto = (dia: string) => DIAS[aFecha(dia).getUTCDay()].slice(0, 3);
 export const numeroDelDia = (dia: string) => aFecha(dia).getUTCDate();
 

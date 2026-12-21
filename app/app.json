@@ -38,7 +38,15 @@
           "imageWidth": 160
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#1F3DFF",
+          "defaultChannel": "avisos",
+          "icon": "./assets/images/aviso-icono.png"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
