@@ -125,7 +125,8 @@ export const buscarPago = (id) => pedirMp(`/v1/payments/${encodeURIComponent(id)
 // Comprueba la firma de un aviso (webhook): que lo mandó Mercado Pago y no cualquiera
 export function firmaValida(req, idDato) {
   const secreto = process.env.MP_WEBHOOK_SECRET
-  if (!secreto) return true // sin clave configurada no se comprueba (igual cada orden se consulta a Mercado Pago)
+  // Sin clave configurada solo se aceptan en tu compu. Publicado, se rechazan: el pago igual se confirma al abrir la app.
+  if (!secreto) return !process.env.VERCEL
   const firma = String(req.get('x-signature') ?? '')
   const partes = Object.fromEntries(firma.split(',').map((p) => p.split('=').map((x) => x.trim())))
   if (!partes.ts || !partes.v1) return false

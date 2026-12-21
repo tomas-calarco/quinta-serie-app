@@ -5,3 +5,5 @@ node_modules
 
 # Archivo de Firebase (a EAS se sube como variable secreta)
 google-services.json
+# Clave privada de Firebase: solo se carga en expo.dev
+*firebase-adminsdk*.json

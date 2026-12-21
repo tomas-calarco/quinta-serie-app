@@ -99,11 +99,28 @@ Necesitás Node 22 o más nuevo. En Windows con PowerShell usá `npm.cmd` y `npx
    npm run web                 # http://localhost:8091
    ```
 
+## Publicarlo
+
+Son **tres proyectos de Vercel** sobre este mismo repo. En cada uno se elige la carpeta en *Root Directory*; el resto ya está en su `vercel.json`.
+
+| Proyecto | Carpeta | Variables de entorno |
+|---|---|---|
+| API | `back` | `DATABASE_URL` (Neon, con pooling), `DIRECT_URL` (Neon, sin pooling), `JWT_SECRET` y `CRON_SECRET` (nuevas, distintas a las de tu compu), `CORS_ORIGINS` (las direcciones del panel y de la app web, separadas por coma), `URL_APP` (la de la app web), `MODO_DEMO=true`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` |
+| Panel | `panel` | `VITE_API_URL` (la dirección de la API) |
+| App web | `app` | `EXPO_PUBLIC_API_URL` (la dirección de la API) |
+
+- Las tablas se crean solas al publicar la API. El ejemplo se carga la primera vez corriendo a mano la tarea `/api/demo/reiniciar` (en Vercel: *Settings > Cron Jobs > Run*).
+- El webhook de Mercado Pago (eventos *Order* y *Planes y suscripciones*) apunta a `https://LA-API/api/pagos/mercadopago`. Sin `MP_WEBHOOK_SECRET`, publicado no se aceptan avisos: el pago se confirma cuando el socio vuelve a la app.
+- El panel y la app web solo pueden hablar con la dirección de la API con la que se compilaron. Si cambia, hay que volver a publicarlos.
+
+**APK de Android:** se arma en la nube con EAS, desde `app/`: `npx eas-cli build --platform android --profile preview`. En expo.dev, en el entorno *preview*, van `EXPO_PUBLIC_API_URL` y `GOOGLE_SERVICES_JSON` (de tipo archivo, el que da Firebase). Para que lleguen las notificaciones también se sube a expo.dev la clave de Firebase (FCM V1).
+
 ## Seguridad
 
 - Las contraseñas se guardan con hash (bcrypt) y la sesión es un token JWT firmado por el servidor.
 - Del código de activación se guarda solo una huella. Crear una contraseña nueva cierra las sesiones anteriores.
 - Cada pedido a la API se valida en el servidor: cada socio ve solo lo suyo.
+- El panel y la app web llevan una política (CSP) que solo los deja cargar lo propio y hablar con la API.
 - Las claves van en `.env` (no se suben). En el repo solo están los `.env.example` sin valores.
 
 Diseño y desarrollo: Tomás Calarco.

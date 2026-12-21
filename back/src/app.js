@@ -16,6 +16,12 @@ app.use(cors({ origin: origenes }))
 app.use(express.json({ limit: '100kb' }))
 app.disable('x-powered-by')
 
+// Las respuestas tienen datos de cada persona: que no queden guardadas en el camino
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  next()
+})
+
 app.get('/api/salud', (req, res) => res.json({ ok: true }))
 app.use('/api/auth', authRouter)
 app.use('/api/socio', socioRouter)
