@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, sesion } from './api.js'
+import Clases from './clases/Clases.jsx'
 import Login from './Login.jsx'
 import Ingreso from './ingreso/Ingreso.jsx'
 import Pagos from './pagos/Pagos.jsx'
@@ -11,7 +12,7 @@ const SECCIONES = [
   { id: 'ingreso', texto: 'Ingreso', Vista: Ingreso },
   { id: 'socios', texto: 'Socios', Vista: Socios },
   { id: 'pagos', texto: 'Pagos', Vista: Pagos },
-  { id: 'clases', texto: 'Clases', falta: 'Acá se manejan los horarios y los cupos, en la etapa 5.' },
+  { id: 'clases', texto: 'Clases', Vista: Clases },
   { id: 'novedades', texto: 'Novedades', falta: 'Acá se escriben los avisos para los socios, en la etapa 6.' },
   { id: 'resumen', texto: 'Resumen', falta: 'Acá va el resumen del día, en la etapa 7.' },
 ]

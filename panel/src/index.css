@@ -174,7 +174,21 @@ a.boton:hover { color: var(--blanco); }
 .opciones input { width: 20px; height: 20px; accent-color: var(--azul); }
 .precio { gap: 16px; padding: 16px 0; }
 
+/* Clases */
+.agenda { display: grid; gap: 32px; }
+.agenda__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.boton[aria-pressed='true'] { border-color: var(--azul); color: var(--azul-oscuro); background: var(--azul-suave); }
+.agenda__dias { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 32px; align-items: start; }
+.agenda__dias section { display: grid; gap: 8px; }
+.fila-clase { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; color: var(--tinta); text-decoration: none; }
+.fila-clase:hover { background: var(--blanco); color: var(--tinta); }
+.fila-clase time { font: 800 26px/28px var(--condensada); }
+.fila-clase .chico { display: block; }
+.fila-clase__cupo { text-align: right; max-width: 130px; }
+.fila-clase--apagada, .fila-clase--apagada:hover { color: var(--gris); }
+
 @media (max-width: 900px) {
+  .agenda__dias { grid-template-columns: minmax(0, 1fr); }
   .pagos { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .pagos__total { font-size: 64px; line-height: 60px; }
   .fila-pago { grid-template-columns: minmax(0, 1fr) auto; }

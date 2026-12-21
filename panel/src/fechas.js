@@ -12,6 +12,13 @@ export const aDiaDelMes = (momento) => diaMesLocal.format(new Date(momento))
 // Para un día suelto, "2026-12-29": "29 de diciembre"
 export const aDia = (dia) => diaMes.format(new Date(`${dia}T00:00:00Z`))
 
+const diaDeSemana = new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', weekday: 'long', day: 'numeric' })
+// Para un día suelto: "Jueves 17"
+export function aDiaDeSemana(dia) {
+  const texto = diaDeSemana.format(new Date(`${dia}T00:00:00Z`)).replace(',', '')
+  return texto[0].toUpperCase() + texto.slice(1)
+}
+
 const mesYAnio = new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', month: 'long', year: 'numeric' })
 // Para un mes, "2026-12": "diciembre de 2026"
 export const aMes = (mes) => mesYAnio.format(new Date(`${mes}-01T00:00:00Z`))
