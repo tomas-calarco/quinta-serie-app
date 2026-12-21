@@ -64,6 +64,11 @@ Son públicas a propósito, para que cualquiera pueda probar la demo. No son con
 - Además de la bandeja, el aviso llega como notificación al celular, con `expo-notifications` y el servicio de Expo. Funciona en la app instalada y vinculada con expo.dev, no en la web. El permiso se pide recién cuando el socio toca "Activar notificaciones".
 - Los avisos salen mientras el servidor está prendido. En Vercel salen cuando alguien usa la app o el panel, y con una tarea programada cada mañana (`/api/tareas`).
 
+## La demo
+
+- Cada noche, a las 4, `/api/demo/reiniciar` borra lo que hicieron los visitantes y vuelve a cargar el ejemplo. Las sesiones abiertas siguen funcionando.
+- El reinicio y `npm run db:seed` borran todos los datos: solo funcionan con `MODO_DEMO=true`. En un gimnasio real tiene que ir en `false`.
+
 ## Correrlo en tu compu
 
 Necesitás Node 22 o más nuevo. En Windows con PowerShell usá `npm.cmd` y `npx.cmd`.

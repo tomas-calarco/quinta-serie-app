@@ -2,6 +2,12 @@
 // Se puede correr varias veces: BORRA lo que haya y vuelve a cargar el ejemplo.
 import 'dotenv/config'
 
+// En un gimnasio real esto borraría a todos los socios
+if (process.env.MODO_DEMO !== 'true') {
+  console.error('Esto borra todos los datos. Solo se puede usar con MODO_DEMO=true en el .env.')
+  process.exit(1)
+}
+
 const { prisma } = await import('../src/db.js')
 const { reiniciarDemo } = await import('../src/demo/reiniciar.js')
 
