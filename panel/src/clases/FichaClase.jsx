@@ -136,7 +136,7 @@ function Cancelar({ clase, ruta, alGuardar, onCerrar }) {
   const { confirmados } = clase
   return (
     <div className="confirmar">
-      <p>{confirmados ? `Hay ${confirmados === 1 ? '1 persona anotada' : `${confirmados} personas anotadas`}. ` : ''}En la app la van a ver como cancelada. No se puede deshacer.</p>
+      <p>{confirmados ? `Hay ${confirmados === 1 ? '1 persona anotada' : `${confirmados} personas anotadas`}. ` : ''}Les llega un aviso y en la app la ven como cancelada. No se puede deshacer.</p>
       {clase.semanal && <Alcance valor={siguientes} onCambiar={setSiguientes} deshabilitado={guardando} />}
       {siguientes && <p>El horario se deja de dar: no se crean más clases.</p>}
       {error && <p className="error" role="alert">{error}</p>}

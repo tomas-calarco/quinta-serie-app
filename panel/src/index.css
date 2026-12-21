@@ -61,7 +61,7 @@ a.boton:hover { color: var(--blanco); }
 /* Campos */
 .campo { display: grid; gap: 8px; }
 .campo label, .campo > span { font-weight: 700; }
-.campo input, .campo select {
+.campo input, .campo select, .campo textarea {
   width: 100%;
   height: 56px;
   padding: 0 16px;
@@ -71,6 +71,7 @@ a.boton:hover { color: var(--blanco); }
   color: inherit;
   font: 400 16px Barlow, sans-serif;
 }
+.campo textarea { height: auto; padding: 12px 16px; line-height: 24px; resize: vertical; }
 .campo [aria-invalid='true'] { border: 2px solid var(--rojo); }
 .error { color: var(--rojo-texto); font-weight: 500; }
 
@@ -173,6 +174,14 @@ a.boton:hover { color: var(--blanco); }
 .opciones label:has(:checked) { border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); }
 .opciones input { width: 20px; height: 20px; accent-color: var(--azul); }
 .precio { gap: 16px; padding: 16px 0; }
+
+/* Novedades */
+.novedades__estado:empty { position: absolute; }
+.novedades__lista { display: grid; gap: 8px; }
+.novedad .boton--quieto { margin-left: -12px; }
+.novedad .confirmar .boton--quieto { margin-left: 0; }
+.novedad { display: grid; gap: 8px; max-width: 68ch; padding: 16px 0; }
+.novedad__texto { white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Clases */
 .agenda { display: grid; gap: 32px; }

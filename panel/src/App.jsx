@@ -3,6 +3,7 @@ import { api, sesion } from './api.js'
 import Clases from './clases/Clases.jsx'
 import Login from './Login.jsx'
 import Ingreso from './ingreso/Ingreso.jsx'
+import Novedades from './novedades/Novedades.jsx'
 import Pagos from './pagos/Pagos.jsx'
 import Palotes from './Palotes.jsx'
 import Socios from './socios/Socios.jsx'
@@ -13,7 +14,7 @@ const SECCIONES = [
   { id: 'socios', texto: 'Socios', Vista: Socios },
   { id: 'pagos', texto: 'Pagos', Vista: Pagos },
   { id: 'clases', texto: 'Clases', Vista: Clases },
-  { id: 'novedades', texto: 'Novedades', falta: 'Acá se escriben los avisos para los socios, en la etapa 6.' },
+  { id: 'novedades', texto: 'Novedades', Vista: Novedades },
   { id: 'resumen', texto: 'Resumen', falta: 'Acá va el resumen del día, en la etapa 7.' },
 ]
 
