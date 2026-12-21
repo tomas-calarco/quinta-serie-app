@@ -7,6 +7,8 @@ export type Usuario = { id: number; email: string; nombre: string; rol: 'SOCIO' 
 // Los días vienen como "2026-12-29", en calendario de Argentina
 export type Cuota = { estado: 'AL_DIA' | 'GRACIA' | 'DEBE'; venceEl: string; graciaHasta: string; diasRestantes: number };
 export type Inicio = {
+  // Lugares de clases guardados para confirmar
+  ofertas: Clase[];
   hoy: string;
   socio: { nombre: string; numero: number; plan: { nombre: string; incluyeClases: boolean } };
   cuota: Cuota;
@@ -33,6 +35,27 @@ export type DatosCuota = {
   esDemo: boolean;
   pagos: { id: number; dia: string; monto: number; plan: string; tipo: 'CUOTA' | 'DIFERENCIA'; medio: 'EFECTIVO' | 'TRANSFERENCIA' | 'MERCADO_PAGO' | 'DEMO'; automatico: boolean; hasta: string | null }[];
 };
+
+export type Clase = {
+  id: number;
+  dia: string;
+  inicio: string;
+  actividad: string;
+  profe: string;
+  cancelada: boolean;
+  lugares: number;
+  enEspera: number;
+  // Mi situación en esta clase. OFRECIDA: hay un lugar guardado para mí hasta "confirmarHasta".
+  mia: 'CONFIRMADA' | 'EN_ESPERA' | 'OFRECIDA' | null;
+  puesto: number | null;
+  confirmarHasta: string | null;
+  confirmarDia: string | null;
+  sePuedeCancelar: boolean;
+};
+
+// Por qué no puede reservar
+type Motivo = 'PLAN' | 'DEBE' | 'PLAN_SIGUIENTE' | 'BAJA' | null;
+export type DatosClases = { hoy: string; dias: string[]; ofertas: Clase[]; motivo: Motivo; clases: (Clase & { motivo: Motivo })[]; esDemo: boolean };
 
 // Los momentos (ahora, desde, hasta) son milisegundos, en hora del servidor
 export type DatosQr = {

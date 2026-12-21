@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { Cuenta } from '@/componentes/dibujos';
+import LugarOfrecido from '@/componentes/lugar-ofrecido';
 import { Boton, EstadoCuota, Pantalla, Problema, Seccion, Titulo } from '@/componentes/ui';
 import type { Cuota, Inicio } from '@/lib/api';
 import { diaRelativo, diasEntre, fechaLarga, hora, nombreDelMes } from '@/lib/fechas';
@@ -52,6 +53,8 @@ export default function PantallaInicio() {
       {saludo}
       {error ? <View style={{ marginTop: espacio[3] }}><Problema mensaje={error} reintentar={reintentar} /></View> : null}
 
+      {datos.ofertas.map((c) => <LugarOfrecido key={c.id} clase={c} hoy={hoy} alCambiar={reintentar} />)}
+
       <View style={estilos.cuota}>
         <EstadoCuota estado={cuota.estado} />
         <View>
@@ -70,7 +73,10 @@ export default function PantallaInicio() {
             <Text style={tipo.cuerpo}>{diaRelativo(proximaClase.dia, hoy)} a las {hora(proximaClase.inicio)}, con {proximaClase.profe}</Text>
           </View>
         ) : !socio.plan.incluyeClases ? (
-          <Text style={tipo.cuerpo}>Tu plan {socio.plan.nombre} no incluye clases.</Text>
+          <View>
+            <Text style={tipo.cuerpo}>Tu plan {socio.plan.nombre} no incluye clases.</Text>
+            <Boton texto="Ver planes" variante="quieto" onPress={() => router.navigate('/socio/cuota')} />
+          </View>
         ) : debe ? (
           <Text style={tipo.cuerpo}>Vas a poder reservar cuando estés al día.</Text>
         ) : (
