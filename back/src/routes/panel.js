@@ -14,13 +14,15 @@ import { apagarRenovacion, revisarRenovacion } from '../pagos/renovacion.js'
 import { leerQr } from '../reglas/qr.js'
 import { esId, leerFicha } from '../validar.js'
 import { soltarReservas } from '../clases/reservas.js'
+import { enviarPendientes } from '../avisos/avisos.js'
 import { panelClasesRouter } from './panel-clases.js'
+import { panelNovedadesRouter } from './panel-novedades.js'
 import { CON_QUIEN, pagoPublico, panelPagosRouter } from './panel-pagos.js'
 
 // Todo lo del panel es solo para recepción
 export const panelRouter = Router()
 panelRouter.use(requerirAuth('RECEPCION'), aplicarPlanes)
-panelRouter.use(panelPagosRouter, panelClasesRouter)
+panelRouter.use(panelPagosRouter, panelClasesRouter, panelNovedadesRouter)
 
 panelRouter.param('id', (req, res, next, valor) => {
   req.idPedido = Number(valor)
@@ -187,7 +189,10 @@ panelRouter.patch('/socios/:id', buscarEditable, async (req, res) => {
       data: { activo, usuario: { update: { nombre, email } } },
       include: conDatos,
     })
-    if (activo === false) await soltarReservas(req.socio.id)
+    if (activo === false) {
+      await soltarReservas(req.socio.id)
+      await enviarPendientes()
+    }
     res.json({ socio: socioPublico(socio) })
   } catch (e) {
     if (e instanceof ErrorMercadoPago) {

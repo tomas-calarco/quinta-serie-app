@@ -2,7 +2,9 @@ import { Router } from 'express'
 import { prisma } from '../db.js'
 import { limitar } from '../limite.js'
 import { cancelarClase, clasesAlDia, CON_ACTIVIDAD, CON_RESERVAS, crearHorarios, editarClase } from '../clases/agenda.js'
-import { avanzarVencidas, ErrorDeClase, motivo } from '../clases/reservas.js'
+import { enviarPendientes } from '../avisos/avisos.js'
+import { ponerAlDia } from '../avisos/tareas.js'
+import { ErrorDeClase, motivo } from '../clases/reservas.js'
 import { estadoCuota } from '../reglas/cuota.js'
 import { diaDeBase, diaEnArgentina, momentoEnArgentina, sumarDias } from '../reglas/fechas.js'
 import { esId, leerClase, leerHorario } from '../validar.js'
@@ -28,7 +30,7 @@ const publica = (c) => {
 // GET /api/panel/clases?semana=0: 0 es desde hoy, 1 los siete días siguientes
 panelClasesRouter.get('/clases', async (req, res) => {
   await clasesAlDia()
-  await avanzarVencidas()
+  await ponerAlDia()
   const hoy = diaEnArgentina()
   const semana = req.query.semana === '1' ? 1 : 0
   const dias = Array.from({ length: 7 }, (_, n) => sumarDias(hoy, semana * 7 + n))
@@ -40,7 +42,7 @@ panelClasesRouter.get('/clases', async (req, res) => {
 })
 
 panelClasesRouter.get('/clases/:id', async (req, res) => {
-  await avanzarVencidas()
+  await ponerAlDia()
   const clase = await prisma.clase.findUnique({
     where: { id: req.idPedido },
     include: { ...CON_ACTIVIDAD, reservas: { ...CON_RESERVAS.reservas, include: { socio: { include: { plan: true, planSiguiente: true, usuario: { select: { nombre: true } } } } } } },
@@ -61,6 +63,7 @@ const limitarCambios = limitar({ maximo: 60, minutos: 15, mensaje: 'Hiciste much
 const responder = (accion, estado = 200) => async (req, res) => {
   try {
     await accion(req)
+    await enviarPendientes()
     res.status(estado).json({ ok: true })
   } catch (e) {
     if (!(e instanceof ErrorDeClase)) throw e

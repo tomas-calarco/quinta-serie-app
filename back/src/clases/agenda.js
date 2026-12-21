@@ -1,5 +1,7 @@
 import { REGLAS } from '../config.js'
 import { prisma } from '../db.js'
+import { guardarAvisos } from '../avisos/avisos.js'
+import { avisoCancelada } from '../reglas/avisos.js'
 import { cancelarHasta } from '../reglas/espera.js'
 import { diaDeLaSemana, diaEnArgentina, momentoEnArgentina, sumarDias } from '../reglas/fechas.js'
 import { avanzarLista, conClase, ErrorDeClase, ocupados } from './reservas.js'
@@ -92,10 +94,17 @@ export async function editarClase({ claseId, siguientes, profe, cupo, ahora = ne
   if (horarioId) await prisma.horario.updateMany({ where: { id: horarioId }, data: { profe, cupo } })
 }
 
-// Las reservas quedan como estaban: los anotados ven la clase cancelada
+// Las reservas quedan como estaban: los anotados y los que esperaban ven la clase cancelada y reciben un aviso
 export async function cancelarClase({ claseId, siguientes, ahora = new Date() }) {
   const { ids, horarioId } = await cualesSon(claseId, siguientes, ahora)
   // Sin el horario no se crean más clases
   if (horarioId) await prisma.horario.deleteMany({ where: { id: horarioId } })
-  for (const id of ids) await conClase(id, (tx) => tx.clase.update({ where: { id }, data: { estado: 'CANCELADA' } }))
+  for (const id of ids) {
+    await conClase(id, async (tx, clase) => {
+      if (clase.estado === 'CANCELADA') return
+      await tx.clase.update({ where: { id }, data: { estado: 'CANCELADA' } })
+      const reservas = await tx.reserva.findMany({ where: { claseId: id, estado: { in: ['CONFIRMADA', 'OFRECIDA', 'EN_ESPERA'] } }, select: { socioId: true } })
+      await guardarAvisos(tx, reservas.map(({ socioId }) => ({ socioId, ...avisoCancelada(clase) })))
+    })
+  }
 }

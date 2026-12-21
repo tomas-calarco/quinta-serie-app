@@ -273,18 +273,36 @@ model Reserva {
   @@index([estado, ofertaVenceEl])
 }
 
-// Bandeja de avisos. Una novedad del gimnasio se guarda una vez por socio, para saber quién la leyó.
-model Aviso {
-  id       Int       @id @default(autoincrement())
-  tipo     TipoAviso
+// Lo que escribe recepción para todos los socios
+model Novedad {
+  id       Int      @id @default(autoincrement())
   titulo   String
   texto    String
-  leidoEn  DateTime?
-  creadoEn DateTime  @default(now())
-  socioId  Int
-  socio    Socio     @relation(fields: [socioId], references: [id], onDelete: Cascade)
+  creadoEn DateTime @default(now())
+  avisos   Aviso[]
+}
 
+// Bandeja de avisos. Una novedad del gimnasio se guarda una vez por socio, para saber quién la leyó.
+model Aviso {
+  id         Int       @id @default(autoincrement())
+  tipo       TipoAviso
+  // Qué avisa, por ejemplo "cancelada:15": el mismo aviso no se repite
+  clave      String
+  titulo     String
+  texto      String
+  leidoEn    DateTime?
+  // Cuándo salió como notificación al celular (vacío: falta mandarla)
+  enviadoEn  DateTime?
+  creadoEn   DateTime  @default(now())
+  socioId    Int
+  socio      Socio     @relation(fields: [socioId], references: [id], onDelete: Cascade)
+  novedadId  Int?
+  novedad    Novedad?  @relation(fields: [novedadId], references: [id], onDelete: Cascade)
+
+  @@unique([socioId, clave])
   @@index([socioId, creadoEn])
+  @@index([enviadoEn])
+  @@index([novedadId])
 }
 
 // Celulares que pidieron recibir avisos. El token lo da Expo.

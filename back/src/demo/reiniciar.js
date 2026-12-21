@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../db.js'
+import { avisoDeCuota } from '../reglas/avisos.js'
 import { estadoCuota } from '../reglas/cuota.js'
 import { diaDeLaSemana, diaEnArgentina, diaParaBase, momentoEnArgentina, sumarDias, sumarMeses } from '../reglas/fechas.js'
 import { REGLAS } from '../config.js'
-import { ANOTADOS, HORARIOS, PASSWORD_DEMO, PLANES, RECEPCION, SOCIOS_DEMO, SOCIOS_DE_RELLENO } from './datos.js'
+import { ANOTADOS, HORARIOS, NOVEDADES, PASSWORD_DEMO, PLANES, RECEPCION, SOCIOS_DEMO, SOCIOS_DE_RELLENO } from './datos.js'
 
 const MINUTO = 60 * 1000
 
@@ -31,6 +32,7 @@ export async function reiniciarDemo(ahora = new Date()) {
       await tx.socio.deleteMany()
       await tx.dispositivo.deleteMany()
       await tx.usuario.deleteMany({ where: { email: { notIn: [RECEPCION.email, ...fichas.map((f) => f.email)] } } })
+      await tx.novedad.deleteMany()
       await tx.plan.deleteMany()
 
       const planes = {}
@@ -102,6 +104,28 @@ export async function reiniciarDemo(ahora = new Date()) {
         .sort((a, b) => a.inicio - b.inicio)[0]
       if (proxima) reservas.push({ claseId: proxima.id, socioId: socios[0].id, estado: 'CONFIRMADA', anotadoEn: ahora })
       await tx.reserva.createMany({ data: reservas })
+
+      // Avisos que ya salieron: las novedades para todos y los de cuota de los últimos días
+      const avisos = []
+      const avisar = (socioId, dia, hora, aviso, leido) => {
+        const creadoEn = momentoEnArgentina(dia, hora)
+        if (creadoEn <= ahora) avisos.push({ socioId, ...aviso, creadoEn, enviadoEn: creadoEn, leidoEn: leido ? creadoEn : null })
+      }
+      for (const { hace, ...n } of NOVEDADES) {
+        const dia = sumarDias(hoy, -hace)
+        const { id } = await tx.novedad.create({ data: { ...n, creadoEn: momentoEnArgentina(dia, '11:00') } })
+        // La más nueva la leyó la mitad. Las cuentas demo la ven sin leer.
+        socios.forEach((s, i) => avisar(s.id, dia, '11:00', { tipo: 'NOVEDAD', clave: `novedad:${id}`, novedadId: id, ...n }, hace > 7 || (i >= SOCIOS_DEMO.length && i % 2 === 0)))
+      }
+      for (const s of socios) {
+        for (let n = 10; n >= 0; n--) {
+          const dia = sumarDias(hoy, -n)
+          const aviso = avisoDeCuota({ venceEl: s.venceEl.toISOString().slice(0, 10), seRenueva: false }, dia)
+          if (aviso) avisar(s.id, dia, REGLAS.horaAvisoCuota, aviso, n > 3)
+        }
+      }
+      // De más viejo a más nuevo, para que el número siga el orden de la bandeja
+      await tx.aviso.createMany({ data: avisos.sort((a, b) => a.creadoEn - b.creadoEn) })
 
       return { socios: socios.length, clases: clases.length, reservas: reservas.length }
     },

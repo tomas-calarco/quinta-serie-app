@@ -41,3 +41,9 @@ export const HORARIOS = [
 ]
 // Cuántos socios de relleno se anotan en cada actividad. Spinning queda completa y con lista de espera.
 export const ANOTADOS = { Funcional: 7, Yoga: 6, Spinning: 10 }
+
+// Novedades del gimnasio. "hace": días desde que se mandó. PLACEHOLDER.
+export const NOVEDADES = [
+  { hace: 9, titulo: 'Bicis nuevas en Spinning', texto: 'Cambiamos las ocho bicis del salón. Si no sabés cómo regular el asiento, preguntale a Dani antes de empezar.' },
+  { hace: 1, titulo: 'Horario de las fiestas', texto: 'El 24 y el 31 de diciembre abrimos de 8 a 13. El 25 y el 1 de enero está cerrado.' },
+]

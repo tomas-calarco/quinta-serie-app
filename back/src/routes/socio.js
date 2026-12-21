@@ -9,11 +9,12 @@ import { ErrorMercadoPago, mpActivo } from '../pagos/mercadopago.js'
 import { aplicarPlanes, CON_PLANES, opcionesDePlan, proximoPago, renovacionPublica, siguientePublico } from '../pagos/planes.js'
 import { ajustarRenovacion, apagarRenovacion, prenderRenovacion, renovacionDisponible, revisarRenovacion } from '../pagos/renovacion.js'
 import { ofertasDe } from '../clases/agenda.js'
-import { avanzarVencidas } from '../clases/reservas.js'
+import { ponerAlDia } from '../avisos/tareas.js'
 import { estadoCuota } from '../reglas/cuota.js'
 import { codigosQr } from '../reglas/qr.js'
 import { diaDeBase, diaEnArgentina, inicioDelMes } from '../reglas/fechas.js'
 import { esId } from '../validar.js'
+import { socioAvisosRouter } from './socio-avisos.js'
 import { socioClasesRouter } from './socio-clases.js'
 
 export const socioRouter = Router()
@@ -36,6 +37,7 @@ socioRouter.use(requerirAuth('SOCIO'), aplicarPlanes, async (req, res, next) => 
 })
 
 socioRouter.use('/clases', socioClasesRouter)
+socioRouter.use('/avisos', socioAvisosRouter)
 
 const entrenamientosDelMes = (socioId, ahora) =>
   prisma.ingreso.count({ where: { socioId, permitido: true, fecha: { gte: inicioDelMes(diaEnArgentina(ahora)) } } })
@@ -44,7 +46,7 @@ const entrenamientosDelMes = (socioId, ahora) =>
 socioRouter.get('/inicio', async (req, res) => {
   const { socio } = req
   const ahora = new Date()
-  await avanzarVencidas(ahora)
+  await ponerAlDia()
   const [proxima, entrenamientos, ofertas] = await Promise.all([
     prisma.reserva.findFirst({
       where: { socioId: socio.id, estado: 'CONFIRMADA', clase: { estado: 'PROGRAMADA', inicio: { gt: ahora } } },

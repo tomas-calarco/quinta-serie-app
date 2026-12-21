@@ -38,6 +38,16 @@ export function leerClase(body) {
   return { datos: { profe, cupo } }
 }
 
+// Una novedad para todos los socios
+export function leerNovedad(body) {
+  const titulo = limpio(body?.titulo)
+  // En el texto se respetan los saltos de línea
+  const texto = String(body?.texto ?? '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+  if (titulo.length < 3 || titulo.length > 60) return { error: 'Escribí un título de hasta 60 letras.', campo: 'titulo' }
+  if (texto.length < 3 || texto.length > 500) return { error: 'Escribí el texto, de hasta 500 letras.', campo: 'texto' }
+  return { datos: { titulo, texto } }
+}
+
 // Un horario nuevo: la misma clase, a la misma hora, uno o más días por semana (0 domingo … 6 sábado)
 export function leerHorario(body) {
   const actividad = limpio(body?.actividad)

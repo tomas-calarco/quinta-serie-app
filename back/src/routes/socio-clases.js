@@ -3,7 +3,9 @@ import { MODO_DEMO, REGLAS } from '../config.js'
 import { prisma } from '../db.js'
 import { limitar } from '../limite.js'
 import { clasePublica, clasesAlDia, CON_RESERVAS, ofertasDe } from '../clases/agenda.js'
-import { avanzarVencidas, cancelarReserva, ErrorDeClase, motivo, reservar, simularEspera } from '../clases/reservas.js'
+import { enviarPendientes } from '../avisos/avisos.js'
+import { ponerAlDia } from '../avisos/tareas.js'
+import { cancelarReserva, ErrorDeClase, motivo, reservar, simularEspera } from '../clases/reservas.js'
 import { diaEnArgentina, momentoEnArgentina, sumarDias } from '../reglas/fechas.js'
 import { esId } from '../validar.js'
 
@@ -14,7 +16,7 @@ export const socioClasesRouter = Router()
 socioClasesRouter.get('/', async (req, res) => {
   const { socio } = req
   await clasesAlDia()
-  await avanzarVencidas()
+  await ponerAlDia()
   const ahora = new Date()
   const hoy = diaEnArgentina(ahora)
   const dias = Array.from({ length: REGLAS.diasAgenda }, (_, n) => sumarDias(hoy, n))
@@ -40,7 +42,9 @@ socioClasesRouter.param('id', (req, res, next, valor) => {
 
 const responder = (accion) => async (req, res) => {
   try {
-    res.json({ ok: true, ...await accion(req) })
+    const resultado = await accion(req)
+    await enviarPendientes()
+    res.json({ ok: true, ...resultado })
   } catch (e) {
     if (!(e instanceof ErrorDeClase)) throw e
     res.status(409).json({ error: e.message })

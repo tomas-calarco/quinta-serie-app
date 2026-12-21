@@ -5,6 +5,7 @@ import { socioRouter } from './routes/socio.js'
 import { pagosRouter } from './routes/pagos.js'
 import { panelRouter } from './routes/panel.js'
 import { demoRouter } from './routes/demo.js'
+import { tareasRouter } from './routes/tareas.js'
 
 export const app = express()
 // En Vercel hay un intermediario adelante: así req.ip es la de cada visitante (límite de intentos del login)
@@ -21,6 +22,7 @@ app.use('/api/socio', socioRouter)
 app.use('/api/panel', panelRouter)
 app.use('/api/pagos', pagosRouter)
 app.use('/api/demo', demoRouter)
+app.use('/api/tareas', tareasRouter)
 
 app.use((req, res) => res.status(404).json({ error: 'No encontrado.' }))
 

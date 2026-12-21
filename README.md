@@ -4,7 +4,7 @@ App de socios para **Quinta Serie**, un gimnasio de barrio **inventado** (pieza 
 
 > Proyecto de demostración: el negocio, las personas, los precios y las cuentas son inventados (`PLACEHOLDER`).
 >
-> **En construcción.** Hecho: base, login, socios, ingreso con QR, cuota y clases. Falta: avisos y publicación.
+> **En construcción.** Hecho: base, login, socios, ingreso con QR, cuota, clases y avisos. Falta: resumen del panel y publicación.
 
 ## Partes
 
@@ -54,6 +54,15 @@ Son públicas a propósito, para que cualquiera pueda probar la demo. No son con
 - De 22 a 8 ese tiempo no corre. Si falta una hora o menos para la clase, el lugar no se guarda: es del primero que lo toma.
 - El botón "Simular avance de la lista" muestra cómo avanza sin esperar (solo con `MODO_DEMO=true`).
 - Recepción crea horarios semanales, cambia profe y cupo, ve los anotados y cancela una clase o todas las que siguen.
+
+## Cómo funcionan los avisos
+
+- Cada socio tiene una bandeja en la app, con el número de avisos sin leer en la pestaña.
+- **Cuota:** 3 días antes de vencer, el día que vence y el último día de gracia, desde las 9. Con la renovación automática prendida solo se avisa que se va a renovar, y al final de la gracia si el cobro no salió.
+- **Clases:** lugar liberado para confirmar, clase cancelada y recordatorio 2 horas y media antes, cuando todavía se puede cancelar. El de las clases de la mañana llega a las 21 de la noche anterior.
+- **Novedades:** las escribe recepción en el panel, le llegan a todos los socios activos y se ve cuántos las leyeron. Al borrar una también sale de la app.
+- Además de la bandeja, el aviso llega como notificación al celular, con `expo-notifications` y el servicio de Expo. Funciona en la app instalada y vinculada con expo.dev, no en la web. El permiso se pide recién cuando el socio toca "Activar notificaciones".
+- Los avisos salen mientras el servidor está prendido. En Vercel salen cuando alguien usa la app o el panel, y con una tarea programada cada mañana (`/api/tareas`).
 
 ## Correrlo en tu compu
 

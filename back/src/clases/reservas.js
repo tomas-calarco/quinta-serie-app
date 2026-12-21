@@ -1,6 +1,8 @@
 import { REGLAS } from '../config.js'
 import { prisma } from '../db.js'
 import { estadoCuota } from '../reglas/cuota.js'
+import { guardarAvisos } from '../avisos/avisos.js'
+import { avisoLugar, avisoParaTodos } from '../reglas/avisos.js'
 import { cancelarHasta, guardarHasta, motivoNoReserva } from '../reglas/espera.js'
 import { diaDeBase, diaEnArgentina, diasEntre } from '../reglas/fechas.js'
 
@@ -31,7 +33,7 @@ export function motivo(socio, diaClase, ahora = new Date()) {
 // Los cambios de una misma clase van de a uno: dos personas no se quedan con el mismo lugar
 export const conClase = (claseId, tarea) => prisma.$transaction(async (tx) => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(515155, ${claseId}::int)`
-  const clase = await tx.clase.findUnique({ where: { id: claseId } })
+  const clase = await tx.clase.findUnique({ where: { id: claseId }, include: { actividad: { select: { nombre: true } } } })
   if (!clase) throw new ErrorDeClase('No encontramos esa clase.')
   return tarea(tx, clase)
 }, { maxWait: 10_000, timeout: 15_000 })
@@ -44,15 +46,19 @@ export async function avanzarLista(tx, clase, ahora) {
   await tx.reserva.updateMany({ where: { claseId: clase.id, estado: 'OFRECIDA', ofertaVenceEl: { lte: ahora } }, data: { estado: 'VENCIDA', ofertaVenceEl: null } })
   if (clase.estado !== 'PROGRAMADA' || clase.inicio <= ahora) return
   const ofertaVenceEl = guardarHasta(ahora, clase.inicio)
-  if (!ofertaVenceEl) return
   let libres = clase.cupo - await ocupados(tx, clase.id)
   if (libres <= 0) return
   const lista = await tx.reserva.findMany({ where: { claseId: clase.id, estado: 'EN_ESPERA' }, orderBy: [{ anotadoEn: 'asc' }, { id: 'asc' }], include: { socio: { include: CON_PLAN } } })
-  for (const { id, socio } of lista) {
+  // Quien no puede reservar ahora (por ejemplo, debe la cuota) conserva su puesto pero no recibe el lugar
+  const pueden = lista.filter(({ socio }) => !motivo(socio, diaEnArgentina(clase.inicio), ahora))
+  if (!ofertaVenceEl) {
+    await guardarAvisos(tx, pueden.map(({ socioId }) => ({ socioId, ...avisoParaTodos(clase) })))
+    return
+  }
+  for (const { id, socioId } of pueden) {
     if (libres === 0) break
-    // Quien no puede reservar ahora (por ejemplo, debe la cuota) conserva su puesto pero no recibe el lugar
-    if (motivo(socio, diaEnArgentina(clase.inicio), ahora)) continue
     await tx.reserva.update({ where: { id }, data: { estado: 'OFRECIDA', ofertaVenceEl } })
+    await guardarAvisos(tx, [{ socioId, ...avisoLugar(clase, id, ofertaVenceEl) }])
     libres--
   }
 }
